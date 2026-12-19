@@ -194,8 +194,8 @@ body>footer a{color:var(--accent)}
 .hero-bg::after{content:"";position:absolute;inset:0;z-index:2}
 .theme-directing .hero-bg::after{background:radial-gradient(ellipse 60% 46% at 50% 46%,rgba(24,11,43,.30),rgba(24,11,43,.04) 72%,transparent),linear-gradient(180deg,rgba(24,11,43,.05),rgba(24,11,43,.10) 42%,rgba(24,11,43,.34) 76%,rgba(20,8,38,.94))}
 .theme-mapping .hero-bg::after{background:radial-gradient(ellipse 72% 58% at 50% 46%,rgba(3,8,25,.42),rgba(3,8,25,.10) 72%,transparent),linear-gradient(180deg,rgba(3,8,25,.16),rgba(5,9,20,.24) 42%,rgba(5,9,20,.48) 72%,rgba(5,9,20,.95))}
-.hero-caption{position:absolute;z-index:3;bottom:18px;inset-inline-start:calc(9vw + 16px);max-width:70vw;padding:.18rem .85rem;border:1px solid var(--line);border-radius:999px;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);color:var(--text);font-size:.85rem;opacity:0;transition:opacity .6s ease}
-.theme-mapping .hero-caption{inset-inline-start:5vw}
+.hero-caption{position:absolute;z-index:3;top:18px;right:18px;max-width:70vw;padding:.18rem .85rem;border:1px solid var(--line);border-radius:999px;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);color:var(--text);font-size:.85rem;opacity:0;transition:opacity .6s ease}
+
 .hero-bg.ready .hero-caption{opacity:1}
 .hero .kicker,.hero .tagline,.hero .bio{text-shadow:0 2px 14px rgba(0,0,0,.85)}
 .hero .bio{color:#e9e2f7}
@@ -206,7 +206,7 @@ body>footer a{color:var(--accent)}
 .hero .btn.wa{background:#1faa55}
 .hero .counter{background:rgba(10,5,25,.55);backdrop-filter:blur(6px)}
 .theme-mapping .hero .counter{background:rgba(3,8,25,.55)}
-@media (max-width:640px){.hero{min-height:86svh;padding:8vh 6vw 10vh}.theme-directing .hero{padding-inline:11vw}.hero-caption{inset-inline-start:calc(6vw + 10px);bottom:12px;font-size:.78rem}.theme-mapping .hero-caption{inset-inline-start:5vw}}
+@media (max-width:640px){.hero{min-height:86svh;padding:8vh 6vw 10vh}.theme-directing .hero{padding-inline:11vw}.hero-caption{inset-inline-start:calc(6vw + 10px);bottom:12px;font-size:.78rem}}
 @media (prefers-reduced-motion:reduce){.hero-bg img{transition:none;transform:none}.hero-caption{transition:none}}
 
 .videos video{width:100%;border-radius:12px;background:#000}
@@ -223,5 +223,5 @@ body>footer a{color:var(--accent)}
     -webkit-mask-image:linear-gradient(180deg,#000 76%,transparent 100%);
     mask-image:linear-gradient(180deg,#000 76%,transparent 100%)}
   .hero-bg img{object-fit:contain;object-position:center top}
-  .hero-caption{bottom:54px}
+  .hero-caption{top:14px;right:14px}
 }
