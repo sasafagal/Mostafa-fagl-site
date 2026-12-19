@@ -21,7 +21,10 @@
    `mostafa-fagl-site` وارفَع فيه كل ملفات هذا المجلد (زر **Add file ← Upload files**).
 2. **حساب Cloudflare مجاني** على cloudflare.com، ثم من لوحة التحكم:
    **Workers & Pages ← Create ← Pages ← Connect to Git** واختر المستودع.
-   إعدادات البناء: اتركها فاضية (لا Build command) ومجلد الإخراج `/` (الجذر).
+   إعدادات البناء: أمر البناء (Build command) هو `python3 build.py`
+   ومجلد الإخراج `/` (الجذر). الأمر ده بيحوّل صور العروض الأصلية
+   (المحفوظة كنص في `assets/images-b64`) لملفات صور عند أول نشر،
+   وأي صورة تستبدلها بعد كده من لوحة التحكم بتفضل زي ما هي ومش بتتغطى بالقديمة.
    دوس **Save and Deploy** — الموقع هيبقى على رابط زي
    `https://mostafa-fagl-site.pages.dev`
 3. **لوحة التحكم:** افتح app.pagescms.org وسجّل دخول بحساب GitHub واختر المستودع.
