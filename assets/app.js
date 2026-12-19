@@ -64,6 +64,7 @@
     if (m) return '<iframe src="https://www.youtube-nocookie.com/embed/' + m[1] + '" allowfullscreen loading="lazy" title="فيديو"></iframe>';
     m = url.match(/vimeo\.com\/(\d+)/);
     if (m) return '<iframe src="https://player.vimeo.com/video/' + m[1] + '" allowfullscreen loading="lazy" title="فيديو"></iframe>';
+    if (/\.mp4($|\?)/i.test(url)) return '<video controls preload="metadata" playsinline src="' + esc(url) + '"></video>';
     return '<a class="chip" href="' + esc(url) + '" target="_blank" rel="noopener">▶ شاهد الفيديو</a>';
   }
 

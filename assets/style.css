@@ -208,3 +208,5 @@ body>footer a{color:var(--accent)}
 .theme-mapping .hero .counter{background:rgba(3,8,25,.55)}
 @media (max-width:640px){.hero{min-height:86svh;padding:8vh 6vw 10vh}.theme-directing .hero{padding-inline:11vw}.hero-caption{inset-inline-start:calc(6vw + 10px);bottom:12px;font-size:.78rem}.theme-mapping .hero-caption{inset-inline-start:5vw}}
 @media (prefers-reduced-motion:reduce){.hero-bg img{transition:none;transform:none}.hero-caption{transition:none}}
+
+.videos video{width:100%;border-radius:12px;background:#000}

@@ -22,3 +22,11 @@ for p in sorted(src.glob("*.b64")):
     decoded += 1
 
 print(f"decoded {decoded}, kept existing {kept}")
+
+vsrc = pathlib.Path("assets/videos-b64")
+vdst = pathlib.Path("assets/videos")
+vdst.mkdir(parents=True, exist_ok=True)
+for p in sorted(vsrc.glob("*.b64")):
+    target = vdst / p.name[:-4]
+    if not target.exists():
+        target.write_bytes(base64.b64decode(p.read_text()))
