@@ -189,10 +189,10 @@ body>footer a{color:var(--accent)}
 .hero-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%;opacity:0;transition:opacity 1.2s ease}
 .hero-bg.ready img.active{opacity:1}
 .hero-bg::before{content:"";position:absolute;inset:0;z-index:1}
-.theme-directing .hero-bg::before{background:radial-gradient(ellipse at 50% 42%,rgba(255,205,100,.14),transparent 55%)}
+.theme-directing .hero-bg::before{background:radial-gradient(ellipse at 50% 42%,rgba(255,205,100,.06),transparent 55%)}
 .theme-mapping .hero-bg::before{background:linear-gradient(rgba(0,229,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.07) 1px,transparent 1px);background-size:56px 56px}
 .hero-bg::after{content:"";position:absolute;inset:0;z-index:2}
-.theme-directing .hero-bg::after{background:radial-gradient(ellipse 72% 58% at 50% 46%,rgba(24,11,43,.42),rgba(24,11,43,.10) 72%,transparent),linear-gradient(180deg,rgba(24,11,43,.16),rgba(24,11,43,.24) 42%,rgba(24,11,43,.48) 72%,rgba(20,8,38,.94))}
+.theme-directing .hero-bg::after{background:radial-gradient(ellipse 60% 46% at 50% 46%,rgba(24,11,43,.30),rgba(24,11,43,.04) 72%,transparent),linear-gradient(180deg,rgba(24,11,43,.05),rgba(24,11,43,.10) 42%,rgba(24,11,43,.34) 76%,rgba(20,8,38,.94))}
 .theme-mapping .hero-bg::after{background:radial-gradient(ellipse 72% 58% at 50% 46%,rgba(3,8,25,.42),rgba(3,8,25,.10) 72%,transparent),linear-gradient(180deg,rgba(3,8,25,.16),rgba(5,9,20,.24) 42%,rgba(5,9,20,.48) 72%,rgba(5,9,20,.95))}
 .hero-caption{position:absolute;z-index:3;bottom:18px;inset-inline-start:calc(9vw + 16px);max-width:70vw;padding:.18rem .85rem;border:1px solid var(--line);border-radius:999px;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);color:var(--text);font-size:.85rem;opacity:0;transition:opacity .6s ease}
 .theme-mapping .hero-caption{inset-inline-start:5vw}
@@ -210,3 +210,5 @@ body>footer a{color:var(--accent)}
 @media (prefers-reduced-motion:reduce){.hero-bg img{transition:none;transform:none}.hero-caption{transition:none}}
 
 .videos video{width:100%;border-radius:12px;background:#000}
+
+.theme-directing .hero-bg img{filter:contrast(1.08) saturate(1.12) brightness(1.04)}
