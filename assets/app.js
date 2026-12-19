@@ -352,8 +352,8 @@
   var status = document.getElementById("formStatus");
   function briefText() {
     var fd = new FormData(form), lines = [];
-    lines.push(page === "mapping" ? "موجز مشروع فيديو مابينج — من موقع مصطفى فجل" : "طلب تواصل/حجز — من موقع مصطفى فجل");
-    var labels = { name: "الاسم", org: page === "mapping" ? "العرض/المشروع" : "الجهة/المسرح", type: "نوع الطلب", venue: "المكان", when: "الموعد", details: "التفاصيل" };
+    lines.push(page === "mapping" ? "رسالة من موقع مصطفى فجل — فيديو مابينج" : "رسالة من موقع مصطفى فجل");
+    var labels = { name: "الاسم", org: page === "mapping" ? "العرض/المشروع" : "الجهة/المسرح", type: "موضوع الرسالة", venue: "المكان", when: "الموعد", details: "التفاصيل" };
     Object.keys(labels).forEach(function (k) {
       var v = (fd.get(k) || "").toString().trim();
       if (v) lines.push(labels[k] + ": " + v);
