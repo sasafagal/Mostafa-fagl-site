@@ -160,3 +160,14 @@ body>footer a{color:var(--accent)}
 @keyframes curtainOpen{from{width:50vw;max-width:50vw}to{width:9vw;max-width:120px}}
 @media (max-width:640px){@keyframes curtainOpen{from{width:50vw;max-width:50vw}to{width:6vw;max-width:60px}}}
 @media (prefers-reduced-motion:reduce){.curtain{animation:none}}
+
+/* دخلة صفحة الفيديو مابينج: إظلام، مسحة بروجيكتور، كشف الاسم */
+.theme-mapping .map-intro{position:fixed;inset:0;z-index:60;pointer-events:none;background:#01030a;display:flex;align-items:center;justify-content:center;overflow:hidden;animation:mapIntroOut 2.1s ease .15s both}
+.theme-mapping .map-intro-grid{position:absolute;inset:0;opacity:0;background:linear-gradient(rgba(0,229,255,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.16) 1px,transparent 1px);background-size:56px 56px;animation:mapGrid 1.7s ease .35s both}
+.theme-mapping .map-intro-beam{position:absolute;top:-10%;bottom:-10%;left:0;width:22vw;min-width:110px;transform:translateX(115vw) skewX(-14deg);background:linear-gradient(90deg,transparent,rgba(0,229,255,.10) 30%,rgba(190,245,255,.55) 52%,rgba(0,229,255,.12) 72%,transparent);filter:blur(2px);animation:mapBeam 1.15s cubic-bezier(.65,0,.25,1) .45s both}
+.theme-mapping .map-intro-name{position:relative;font-size:clamp(2.8rem,10vw,5.6rem);font-weight:800;line-height:1.3;color:#eafcff;text-shadow:0 0 18px rgba(0,229,255,.75),0 0 46px rgba(0,229,255,.35);clip-path:inset(0 0 0 100%);animation:mapName 1.15s cubic-bezier(.65,0,.25,1) .45s both}
+@keyframes mapIntroOut{0%,72%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
+@keyframes mapGrid{0%{opacity:0}35%{opacity:.8}100%{opacity:0}}
+@keyframes mapBeam{from{transform:translateX(115vw) skewX(-14deg);opacity:0}18%{opacity:1}82%{opacity:1}to{transform:translateX(-35vw) skewX(-14deg);opacity:0}}
+@keyframes mapName{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+@media (prefers-reduced-motion:reduce){.theme-mapping .map-intro{display:none}}
