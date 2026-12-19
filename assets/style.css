@@ -90,3 +90,40 @@ body>footer a{color:var(--accent)}
 
 .hero-image{width:min(220px,55vw);aspect-ratio:1;object-fit:cover;border-radius:50%;border:3px solid var(--accent);box-shadow:0 0 42px var(--line);margin:0 auto 1rem;display:block}
 .hero-image[hidden]{display:none}
+
+/* ===== مؤثرات قوية ===== */
+.theme-directing{background:radial-gradient(1200px 700px at 50% -5%,#5b2a9d,#1b0f2e 62%) fixed,#1b0f2e}
+.curtain{width:11vw;max-width:150px;z-index:3;background:repeating-linear-gradient(90deg,#3d0822 0 10px,#8a1748 10px 22px,#5c0f33 22px 34px,#2a0518 34px 44px);box-shadow:inset -18px 0 32px rgba(0,0,0,.55),0 0 40px rgba(0,0,0,.5);animation:curtainOpen 2.2s cubic-bezier(.7,0,.2,1) both}
+.curtain-l{box-shadow:inset 18px 0 32px rgba(0,0,0,.55),0 0 40px rgba(0,0,0,.5)}
+@keyframes curtainOpen{from{width:50vw;max-width:50vw}to{width:11vw;max-width:150px}}
+.theme-directing::before{content:"";position:fixed;top:0;left:0;right:0;height:54px;z-index:4;pointer-events:none;background:repeating-linear-gradient(90deg,#3d0822 0 12px,#8a1748 12px 26px,#2a0518 26px 38px);border-bottom:4px solid var(--accent);border-radius:0 0 50% 50%/0 0 26px 26px;box-shadow:0 14px 34px rgba(0,0,0,.55)}
+.spot{width:44vw;height:105vh;z-index:1;background:linear-gradient(rgba(255,214,110,.34),rgba(255,190,70,.10) 55%,transparent 82%);filter:blur(1px);mix-blend-mode:screen}
+.spot-1{right:6vw}.spot-2{left:6vw}
+#goldDust{position:fixed;inset:0;z-index:1;pointer-events:none}
+.hero{position:relative;padding-top:15vh}
+.hero::after{content:"";position:absolute;left:50%;bottom:2vh;width:min(760px,86vw);height:120px;transform:translateX(-50%);background:radial-gradient(ellipse at center,rgba(255,205,100,.30),transparent 68%);pointer-events:none}
+.hero h1{font-size:clamp(3.2rem,11vw,6.4rem);filter:drop-shadow(0 6px 26px rgba(232,197,106,.35));animation:shine 4s linear infinite,heroIn 1.2s cubic-bezier(.2,.8,.2,1) both}
+.kicker,.tagline,.bio,.hero-actions,.counters{animation:heroIn 1s cubic-bezier(.2,.8,.2,1) both}
+.tagline{animation-delay:.15s}.bio{animation-delay:.3s}.hero-actions{animation-delay:.45s}.counters{animation-delay:.6s}
+@keyframes heroIn{from{opacity:0;transform:translateY(34px) scale(.97)}to{opacity:1;transform:none}}
+.counter b{animation:pulseGold 2.6s ease-in-out infinite}
+@keyframes pulseGold{50%{text-shadow:0 0 22px rgba(232,197,106,.9)}}
+.card{transform-style:preserve-3d;will-change:transform;position:relative}
+.card::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(255,225,150,.18),transparent 55%);opacity:0;transition:opacity .25s}
+.card:hover::before{opacity:1}
+.theme-mapping .card::before{background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--accent) 26%,transparent),transparent 55%)}
+.reveal{opacity:0;transform:translateY(44px) scale(.97)}
+.reveal.in{opacity:1;transform:none;transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+.section h2{text-shadow:0 0 26px color-mix(in srgb,var(--accent) 55%,transparent)}
+.btn{transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 10px 32px color-mix(in srgb,var(--accent) 45%,transparent)}
+/* مابينج */
+#projection{opacity:1}
+.theme-mapping .hero h1{filter:drop-shadow(0 0 30px color-mix(in srgb,var(--accent) 65%,transparent))}
+.theme-mapping .card{border:1px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,conic-gradient(from var(--ang,0deg),var(--accent),var(--accent2),transparent,var(--accent)) border-box;animation:spinBorder 5s linear infinite;box-shadow:0 0 22px color-mix(in srgb,var(--accent) 22%,transparent)}
+@property --ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes spinBorder{to{--ang:360deg}}
+.theme-mapping .section h2::after{height:2px;background:repeating-linear-gradient(90deg,var(--accent) 0 14px,transparent 14px 22px);width:min(340px,70vw);box-shadow:0 0 14px var(--accent)}
+.theme-mapping .counter{box-shadow:0 0 20px color-mix(in srgb,var(--accent) 30%,transparent)}
+@media (max-width:640px){.curtain{width:6vw}@keyframes curtainOpen{from{width:50vw;max-width:50vw}to{width:6vw;max-width:60px}}.spot{width:62vw}.theme-directing::before{height:38px}}
+@media (prefers-reduced-motion:reduce){.curtain,.hero h1,.kicker,.tagline,.bio,.hero-actions,.counters,.counter b,.theme-mapping .card{animation:none}.reveal{opacity:1;transform:none}}
