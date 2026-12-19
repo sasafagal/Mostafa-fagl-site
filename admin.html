@@ -520,6 +520,7 @@ function showEditorHTML(key,idx){
   const imgs=(sh.images||[]).map((im,i)=>`<div class="img-card">
       <img src="${esc(imgSrc(im.src))}" alt="">
       <div class="cap"><input data-bind="${p}.images.${i}.caption" value="${esc(im.caption||"")}" placeholder="تعليق الصورة"></div>
+      <label class="switch" style="font-size:13px"><input type="checkbox" data-bind-check="${p}.images.${i}.hero" ${im.hero?"checked":""}> ⭐ في هيدر الصفحة</label>
       <div class="acts">
         <button data-action="img-move" data-arg="${key}:${idx}:${i}:-1" title="قبل">⬅️</button>
         <button data-action="img-move" data-arg="${key}:${idx}:${i}:1" title="بعد">➡️</button>

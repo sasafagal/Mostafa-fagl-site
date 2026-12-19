@@ -138,11 +138,22 @@
     var box = document.getElementById("heroBg");
     if (!box) return;
     // توزيع الصور بالتناوب بين العروض حتى تظهر كل العروض، بحد أقصى 10 صور
+    // لو العرض فيه صور معلّمة hero (واضحة وكبيرة) نستخدمها هي بس في الهيدر،
+    // عشان الصور الصغيرة ما تتكبرش على عرض الشاشة وتفقد ملامحها
+    var anyMarked = shows.some(function (sh) {
+      return (sh.images || []).some(function (i) { return i && i.hero && safeUrl(i.src); });
+    });
+    var pools = shows.map(function (sh) {
+      var all = (sh.images || []).filter(function (i) { return i && safeUrl(i.src); });
+      // لو فيه تعليم أصلًا، العرض اللي مالوش صورة معلّمة ما يدخلش الهيدر
+      // (صوره أصغر من إنها تتكبر على الشاشة) لكنه ظاهر في الكروت عادي
+      return anyMarked ? all.filter(function (i) { return i.hero; }) : all;
+    });
     var slides = [], seen = {};
     for (var round = 0; slides.length < 10; round++) {
       var added = false;
-      shows.forEach(function (sh) {
-        var im = (sh.images || []).filter(function (i) { return i && safeUrl(i.src); })[round];
+      shows.forEach(function (sh, si) {
+        var im = pools[si][round];
         if (im && slides.length < 10 && !seen[im.src]) {
           seen[im.src] = true; added = true;
           slides.push({ src: safeUrl(im.src), title: sh.title });

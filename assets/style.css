@@ -212,3 +212,16 @@ body>footer a{color:var(--accent)}
 .videos video{width:100%;border-radius:12px;background:#000}
 
 .theme-directing .hero-bg img{filter:contrast(1.08) saturate(1.12) brightness(1.04)}
+
+/* موبايل فقط: تقليل قصّ/تكبير صور الهيدر الأفقية على الشاشة الطولية.
+   الصورة تظهر كاملة بعرض الشاشة في شريط علوي أقصر، ثم تذوب في خلفية
+   الصفحة بدل ما تتمدد لتغطية ارتفاع الهيدر كله. الديسكتوب لا يتغير. */
+@media (max-width:768px){
+  .hero{min-height:80svh;padding:8svh 6vw 9svh}
+  .theme-directing .hero{padding-inline:11vw}
+  .hero-bg{inset:0 0 auto;height:min(88vw,58svh);overflow:hidden;
+    -webkit-mask-image:linear-gradient(180deg,#000 76%,transparent 100%);
+    mask-image:linear-gradient(180deg,#000 76%,transparent 100%)}
+  .hero-bg img{object-fit:contain;object-position:center top}
+  .hero-caption{bottom:54px}
+}

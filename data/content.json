@@ -118,7 +118,8 @@
         },
         {
           "src": "assets/images/arnoub-2.jpg",
-          "caption": "مشهد من العرض"
+          "caption": "مشهد من العرض",
+          "hero": true
         },
         {
           "src": "assets/images/arnoub-3.jpg",
@@ -130,7 +131,8 @@
         },
         {
           "src": "assets/images/arnoub-5.jpg",
-          "caption": "بوستر العرض"
+          "caption": "بوستر العرض",
+          "hero": true
         },
         {
           "src": "assets/images/arnoub-6.jpg",
@@ -179,7 +181,8 @@
         },
         {
           "src": "assets/images/hijrat-al-maa-3.jpg",
-          "caption": "مشهد الشلال من العرض"
+          "caption": "مشهد الشلال من العرض",
+          "hero": true
         },
         {
           "src": "assets/images/hijrat-al-maa-4.jpg",
@@ -191,7 +194,8 @@
         },
         {
           "src": "assets/images/hijrat-al-maa-6.jpg",
-          "caption": "تكريم فريق العرض في برنامج تلفزيوني"
+          "caption": "تكريم فريق العرض في برنامج تلفزيوني",
+          "hero": true
         },
         {
           "src": "assets/images/hijrat-al-maa-7.jpg",
@@ -234,7 +238,8 @@
       "images": [
         {
           "src": "assets/images/fi-baytina-masrah-1.jpg",
-          "caption": "مشهد من العرض"
+          "caption": "مشهد من العرض",
+          "hero": true
         }
       ]
     },
@@ -291,11 +296,13 @@
         },
         {
           "src": "assets/images/pinocchio-2.jpg",
-          "caption": "مشهد من العرض"
+          "caption": "مشهد من العرض",
+          "hero": true
         },
         {
           "src": "assets/images/pinocchio-3.jpg",
-          "caption": "شهادة التميز للممثلين خلف الكواليس"
+          "caption": "شهادة التميز للممثلين خلف الكواليس",
+          "hero": true
         }
       ]
     }
@@ -332,7 +339,8 @@
       "images": [
         {
           "src": "assets/images/al-saa-al-tasia-1.jpg",
-          "caption": "مشهد من العرض بمهرجان القاهرة الدولي للمسرح التجريبي"
+          "caption": "مشهد من العرض بمهرجان القاهرة الدولي للمسرح التجريبي",
+          "hero": true
         },
         {
           "src": "assets/images/al-saa-al-tasia-2.jpg",
@@ -340,7 +348,8 @@
         },
         {
           "src": "assets/images/al-saa-al-tasia-3.jpg",
-          "caption": "مشهد من العرض بمهرجان المسرح العربي بالقاهرة"
+          "caption": "مشهد من العرض بمهرجان المسرح العربي بالقاهرة",
+          "hero": true
         }
       ]
     },
@@ -380,7 +389,8 @@
       "images": [
         {
           "src": "assets/images/adagio-1.jpg",
-          "caption": "لقطة من الفيديو مابينج: إسقاطات على خلفية المسرح"
+          "caption": "لقطة من الفيديو مابينج: إسقاطات على خلفية المسرح",
+          "hero": true
         },
         {
           "src": "assets/images/adagio-2.jpg",
@@ -388,7 +398,8 @@
         },
         {
           "src": "assets/images/adagio-3.jpg",
-          "caption": "بوستر العرض الرسمي لمسرح الغد"
+          "caption": "بوستر العرض الرسمي لمسرح الغد",
+          "hero": true
         },
         {
           "src": "assets/images/adagio-4.jpg",
@@ -396,7 +407,8 @@
         },
         {
           "src": "assets/images/adagio-5.jpg",
-          "caption": "لقطة من الفيديو مابينج في عرض أداجيو"
+          "caption": "لقطة من الفيديو مابينج في عرض أداجيو",
+          "hero": true
         },
         {
           "src": "assets/images/adagio-6.jpg",
@@ -404,11 +416,13 @@
         },
         {
           "src": "assets/images/adagio-7.jpg",
-          "caption": "لقطة من الفيديو مابينج في عرض أداجيو"
+          "caption": "لقطة من الفيديو مابينج في عرض أداجيو",
+          "hero": true
         },
         {
           "src": "assets/images/adagio-8.jpg",
-          "caption": "لقطة من الفيديو مابينج في عرض أداجيو"
+          "caption": "لقطة من الفيديو مابينج في عرض أداجيو",
+          "hero": true
         },
         {
           "src": "assets/images/adagio-9.jpg",
@@ -416,7 +430,8 @@
         },
         {
           "src": "assets/images/adagio-10.jpg",
-          "caption": "لقطة من الفيديو مابينج في عرض أداجيو"
+          "caption": "لقطة من الفيديو مابينج في عرض أداجيو",
+          "hero": true
         },
         {
           "src": "assets/images/adagio-11.jpg",
@@ -451,7 +466,8 @@
       "images": [
         {
           "src": "assets/images/laylat-al-qatala-1.jpg",
-          "caption": "مشهد من العرض تحت إضاءة زرقاء"
+          "caption": "مشهد من العرض تحت إضاءة زرقاء",
+          "hero": true
         }
       ]
     },
@@ -482,7 +498,8 @@
       "images": [
         {
           "src": "assets/images/ketchup-1.jpg",
-          "caption": "مشهد جماعي من العرض"
+          "caption": "مشهد جماعي من العرض",
+          "hero": true
         }
       ]
     },
@@ -513,7 +530,8 @@
       "images": [
         {
           "src": "assets/images/al-najma-1.jpg",
-          "caption": "تحية فريق العرض"
+          "caption": "تحية فريق العرض",
+          "hero": true
         }
       ]
     },
