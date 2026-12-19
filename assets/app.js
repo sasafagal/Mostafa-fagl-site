@@ -295,7 +295,7 @@
       waUrl = safeUrl(site.whatsappUrl) || ("https://wa.me/" + (site.whatsappUsername || "mfagal"));
       var heroWa = document.getElementById("heroWhats");
       heroWa.href = waUrl;
-      heroWa.textContent = "واتساب @" + (site.whatsappUsername || "mfagal");
+      heroWa.textContent = "احجز عبر واتساب @" + (site.whatsappUsername || "mfagal");
       var contactWa = document.getElementById("contactWhats");
       if (contactWa) { contactWa.href = waUrl; contactWa.textContent = "@" + (site.whatsappUsername || "mfagal"); }
       var heroImg = document.getElementById("heroImage");
@@ -347,13 +347,13 @@
         '<p class="loading">تعذّر تحميل المحتوى. لو بتفتح الملف من جهازك مباشرة، شغّل خادمًا محليًا بسيطًا (راجع README).</p>';
     });
 
-  /* ---------- نموذج واتساب ---------- */
+  /* ---------- نموذج طلب الحجز على واتساب ---------- */
   var form = document.getElementById("briefForm");
   var status = document.getElementById("formStatus");
   function briefText() {
     var fd = new FormData(form), lines = [];
-    lines.push(page === "mapping" ? "رسالة من موقع مصطفى فجل — فيديو مابينج" : "رسالة من موقع مصطفى فجل");
-    var labels = { name: "الاسم", org: page === "mapping" ? "العرض/المشروع" : "الجهة/المسرح", type: "موضوع الرسالة", venue: "المكان", when: "الموعد", details: "التفاصيل" };
+    lines.push(page === "mapping" ? "طلب مشروع فيديو مابينج من موقع مصطفى فجل" : "طلب حجز من موقع مصطفى فجل");
+    var labels = { name: "الاسم", org: page === "mapping" ? "العرض/المشروع" : "الجهة/المسرح", type: "نوع الطلب", venue: "المكان", when: "الموعد", details: "تفاصيل الطلب" };
     Object.keys(labels).forEach(function (k) {
       var v = (fd.get(k) || "").toString().trim();
       if (v) lines.push(labels[k] + ": " + v);
@@ -366,7 +366,7 @@
     status.textContent = "اتفتح واتساب والطلب جاهز، دوس إرسال هناك.";
   });
   document.getElementById("copyBrief").onclick = function () {
-    var done = function () { status.textContent = "اتنسخ، الصقه في أي محادثة."; };
+    var done = function () { status.textContent = "اتنسخ الطلب، الصقه في أي محادثة."; };
     if (navigator.clipboard) navigator.clipboard.writeText(briefText()).then(done, done);
     else done();
   };
