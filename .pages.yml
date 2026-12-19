@@ -1,0 +1,96 @@
+# إعداد لوحة تحكم Pages CMS — تعديل المحتوى من واجهة رسومية بدون أكواد
+# افتح app.pagescms.org وسجّل دخول بـ GitHub واختر مستودع الموقع
+media:
+  input: assets/images
+  output: assets/images
+content:
+  - name: content
+    label: محتوى الموقع كله
+    type: file
+    path: data/content.json
+    format: json
+    fields:
+      - name: site
+        label: بيانات الموقع والتواصل
+        type: object
+        fields:
+          - { name: name, label: الاسم, type: string, required: true }
+          - { name: nameEn, label: الاسم بالإنجليزية, type: string }
+          - { name: tagline, label: العنوان الرئيسي, type: string }
+          - { name: bio, label: النبذة التعريفية, type: text }
+          - { name: whatsappUsername, label: يوزر الواتساب (بدون @), type: string }
+          - { name: whatsappUrl, label: رابط الواتساب, type: string }
+          - { name: heroImage, label: صورة شخصية رئيسية, type: image }
+          - { name: comingSoon, label: نص قسم «قريبًا» (صفحة الإخراج), type: text }
+          - { name: taglineMapping, label: العنوان الرئيسي (صفحة المابينج), type: string }
+          - { name: bioMapping, label: النبذة (صفحة المابينج), type: text }
+          - { name: comingSoonMapping, label: نص قسم «قريبًا» (صفحة المابينج), type: text }
+      - name: news
+        label: آخر الأخبار
+        type: object
+        list: true
+        fields:
+          - { name: visible, label: ظاهر في الموقع؟, type: boolean, default: true }
+          - { name: date, label: التاريخ كما يظهر, type: string }
+          - { name: title, label: عنوان الخبر, type: string, required: true }
+          - { name: text, label: نص الخبر, type: text }
+          - { name: url, label: رابط الخبر (اختياري), type: string }
+          - { name: label, label: اسم المصدر, type: string }
+      - name: quotes
+        label: قالوا عني
+        type: object
+        list: true
+        fields:
+          - { name: text, label: نص الاقتباس, type: text }
+          - { name: source, label: المصدر, type: string }
+      - name: directingShows
+        label: عروض الإخراج
+        type: object
+        list: true
+        fields: &showFields
+          - { name: id, label: معرّف إنجليزي قصير (بدون مسافات), type: string }
+          - { name: visible, label: ظاهر في الموقع؟, type: boolean, default: true }
+          - { name: title, label: اسم العرض, type: string, required: true }
+          - { name: year, label: السنة, type: string }
+          - { name: date, label: التاريخ كما يظهر, type: string }
+          - { name: venue, label: المكان / المسرح, type: string }
+          - { name: author, label: المؤلف, type: string }
+          - { name: director, label: المخرج, type: string }
+          - { name: description, label: وصف العرض, type: text }
+          - name: awards
+            label: الجوائز والتكريمات
+            type: string
+            list: true
+          - name: images
+            label: صور العرض
+            type: object
+            list: true
+            fields:
+              - { name: src, label: الصورة, type: image }
+              - { name: caption, label: تعليق الصورة, type: string }
+          - name: videos
+            label: فيديوهات (روابط يوتيوب أو غيرها)
+            type: object
+            list: true
+            fields:
+              - { name: url, label: رابط الفيديو, type: string }
+              - { name: label, label: عنوان الفيديو, type: string }
+          - name: sources
+            label: المصادر والروابط الصحفية
+            type: object
+            list: true
+            fields:
+              - { name: label, label: اسم المصدر, type: string }
+              - { name: url, label: رابط المصدر, type: string }
+          - name: customFields
+            label: حقول إضافية من عندك (فريق العمل، مدة العرض…)
+            type: object
+            list: true
+            fields:
+              - { name: label, label: اسم الحقل, type: string }
+              - { name: value, label: القيمة, type: string }
+      - name: mappingShows
+        label: أعمال الفيديو مابينج
+        type: object
+        list: true
+        fields: *showFields

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مصطفى فجل — مخرج مسرحي</title>
+<meta name="description" content="صفحة المخرج المسرحي مصطفى فجل: عروض مسرح الطفل وجوائزها، وتواصل للحجز عبر واتساب.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="theme-directing" data-page="directing">
+<div class="curtain curtain-r" aria-hidden="true"></div>
+<div class="curtain curtain-l" aria-hidden="true"></div>
+<div class="spot spot-1" aria-hidden="true"></div>
+<div class="spot spot-2" aria-hidden="true"></div>
+<header class="nav">
+  <a class="brand" href="index.html">مصطفى فجل</a>
+  <nav>
+    <a href="#shows">العروض</a>
+    <a href="#awards">الجوائز</a>
+    <a href="#quotes">قالوا عني</a>
+    <a href="#contact">تواصل وحجز</a>
+    <a class="switch" href="mapping.html">صفحة الفيديو مابينج ←</a>
+  </nav>
+</header>
+<main>
+  <section class="hero">
+    <img id="heroImage" class="hero-image" alt="مصطفى فجل" hidden>
+    <p class="kicker">🎭 مسرح الطفل والعرائس</p>
+    <h1 id="heroName">مصطفى فجل</h1>
+    <p class="tagline" id="heroTagline">مخرج مسرحي</p>
+    <p class="bio" id="heroBio"></p>
+    <div class="hero-actions">
+      <a class="btn primary" href="#shows">شاهد العروض</a>
+      <a class="btn" href="mapping.html">أعمال الفيديو مابينج</a>
+      <button type="button" class="btn" id="downloadCv">تحميل السيرة الذاتية</button>
+      <a class="btn wa" id="heroWhats" href="https://wa.me/mfagal" target="_blank" rel="noopener">واتساب @mfagal</a>
+    </div>
+    <div class="counters" id="counters"></div>
+  </section>
+  <section id="news" class="section">
+    <h2>آخر الأخبار</h2>
+    <div class="grid" id="newsGrid"></div>
+  </section>
+  <section id="shows" class="section">
+    <h2>عروض من إخراجي</h2>
+    <div class="grid" id="showsGrid"><p class="loading">جاري تحميل العروض…</p></div>
+  </section>
+  <section id="awards" class="section">
+    <h2>جوائز وتكريمات لعروض من إخراجي</h2>
+    <div class="grid" id="awardsGrid"></div>
+  </section>
+  <section id="quotes" class="section">
+    <h2>قالوا عني</h2>
+    <div class="grid" id="quotesGrid"></div>
+  </section>
+  <section class="section soon">
+    <h2>قريبًا</h2>
+    <p id="comingSoon"></p>
+  </section>
+  <section id="contact" class="section contact">
+    <h2>تواصل وحجز</h2>
+    <p>املأ الطلب ودوس «إرسال على واتساب»، هيفتح محادثة مع مصطفى فجل <a id="contactWhats" href="https://wa.me/mfagal" target="_blank" rel="noopener">@mfagal</a> والطلب مكتوب جاهز.</p>
+    <form id="briefForm">
+      <label>الاسم<input name="name" required placeholder="اسمك"></label>
+      <label>الجهة / المسرح<input name="org" placeholder="اسم الجهة أو المسرح"></label>
+      <label>نوع الطلب
+        <select name="type"><option>إخراج عرض</option><option>ورشة مسرح طفل</option><option>استشارة</option><option>أخرى</option></select>
+      </label>
+      <label>الموعد المقترح<input name="when" placeholder="مثال: مارس 2027"></label>
+      <label class="wide">تفاصيل الطلب<textarea name="details" rows="4" placeholder="اكتب تفاصيل المشروع…"></textarea></label>
+      <div class="form-actions wide">
+        <button type="submit" class="btn wa">إرسال على واتساب</button>
+        <button type="button" class="btn" id="copyBrief">نسخ الطلب</button>
+      </div>
+      <p class="status wide" id="formStatus" role="status"></p>
+    </form>
+  </section>
+</main>
+<footer>
+  <p>مصطفى فجل — مخرج مسرحي ومصمم فيديو مابينج</p>
+  <a href="mapping.html">صفحة الفيديو مابينج ←</a>
+</footer>
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lb-close" aria-label="إغلاق">✕</button>
+  <button class="lb-prev" aria-label="السابق">‹</button>
+  <figure><img alt=""><figcaption></figcaption></figure>
+  <button class="lb-next" aria-label="التالي">›</button>
+  <p class="lb-count"></p>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

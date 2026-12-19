@@ -1,0 +1,269 @@
+(function () {
+  "use strict";
+  var page = document.body.dataset.page; // directing | mapping
+  var waUrl = "https://wa.me/mfagal";
+  var siteData = null;
+  var esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+  var safeUrl = function (u) {
+    u = String(u || "").trim();
+    return /^(https?:\/\/|assets\/|data\/|#|\/)/.test(u) ? u : "";
+  };
+
+  /* ---------- معرض الصور ---------- */
+  var lb = document.getElementById("lightbox");
+  var lbImg = lb.querySelector("img"), lbCap = lb.querySelector("figcaption"),
+      lbCount = lb.querySelector(".lb-count");
+  var gallery = [], gi = 0;
+  function showLb() {
+    var it = gallery[gi];
+    lbImg.src = it.src; lbImg.alt = it.caption || "";
+    lbCap.textContent = it.caption || "";
+    lbCount.textContent = (gi + 1) + " / " + gallery.length;
+  }
+  function openGallery(images, start) {
+    gallery = images; gi = start || 0; lb.hidden = false; showLb();
+  }
+  lb.querySelector(".lb-close").onclick = function () { lb.hidden = true; };
+  lb.querySelector(".lb-next").onclick = function () { gi = (gi + 1) % gallery.length; showLb(); };
+  lb.querySelector(".lb-prev").onclick = function () { gi = (gi - 1 + gallery.length) % gallery.length; showLb(); };
+  lb.addEventListener("click", function (e) { if (e.target === lb) lb.hidden = true; });
+  document.addEventListener("keydown", function (e) {
+    if (lb.hidden) return;
+    if (e.key === "Escape") lb.hidden = true;
+    if (e.key === "ArrowLeft") lb.querySelector(".lb-next").click();
+    if (e.key === "ArrowRight") lb.querySelector(".lb-prev").click();
+  });
+  var touchX = null;
+  lb.addEventListener("touchstart", function (e) { touchX = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener("touchend", function (e) {
+    if (touchX == null) return;
+    var dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 40) (dx < 0 ? lb.querySelector(".lb-next") : lb.querySelector(".lb-prev")).click();
+    touchX = null;
+  }, { passive: true });
+
+  /* ---------- فيديوهات ---------- */
+  function videoEmbed(url) {
+    url = safeUrl(url); if (!url) return "";
+    var m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/);
+    if (m) return '<iframe src="https://www.youtube-nocookie.com/embed/' + m[1] + '" allowfullscreen loading="lazy" title="فيديو"></iframe>';
+    m = url.match(/vimeo\.com\/(\d+)/);
+    if (m) return '<iframe src="https://player.vimeo.com/video/' + m[1] + '" allowfullscreen loading="lazy" title="فيديو"></iframe>';
+    return '<a class="chip" href="' + esc(url) + '" target="_blank" rel="noopener">▶ شاهد الفيديو</a>';
+  }
+
+  /* ---------- كارت عرض ---------- */
+  function showCard(s) {
+    var images = (s.images || []).filter(function (i) { return i && safeUrl(i.src); });
+    var media = images.length
+      ? '<img src="' + esc(safeUrl(images[0].src)) + '" alt="' + esc(images[0].caption || s.title) + '" loading="lazy">'
+      : '<div class="placeholder">' + (page === "mapping" ? "◈" : "🎭") + "<small>" + esc(s.title) + "</small></div>";
+    var meta = [];
+    if (s.date || s.year) meta.push("<b>التاريخ:</b> " + esc(s.date || s.year));
+    if (s.venue) meta.push("<b>المكان:</b> " + esc(s.venue));
+    if (s.author) meta.push("<b>تأليف:</b> " + esc(s.author));
+    if (s.director) meta.push("<b>إخراج:</b> " + esc(s.director));
+    var awards = (s.awards || []).map(function (a) { return '<p class="award">🏆 ' + esc(a) + "</p>"; }).join("");
+    var fields = (s.customFields || []).filter(function (f) { return f && f.label; });
+    var fieldsHtml = fields.length
+      ? '<table class="fields">' + fields.map(function (f) {
+          return "<tr><td>" + esc(f.label) + "</td><td>" + esc(f.value) + "</td></tr>";
+        }).join("") + "</table>" : "";
+    var videos = (s.videos || []).map(function (v) { return videoEmbed(typeof v === "string" ? v : v.url); }).join("");
+    var sources = (s.sources || []).filter(function (x) { return x && safeUrl(x.url); })
+      .map(function (x) { return '<a class="chip" href="' + esc(safeUrl(x.url)) + '" target="_blank" rel="noopener">' + esc(x.label || "مصدر") + "</a>"; }).join("");
+    var galleryBtn = images.length
+      ? '<button type="button" class="chip gallery-btn">صور أكتر (' + images.length + ")</button>" : "";
+    var card = document.createElement("article");
+    card.className = "card";
+    card.innerHTML =
+      '<div class="card-media">' + media + "</div>" +
+      '<div class="card-body"><h3>' + esc(s.title) + "</h3>" +
+      (meta.length ? '<p class="meta">' + meta.join(" · ") + "</p>" : "") +
+      (s.description ? '<p class="desc">' + esc(s.description) + "</p>" : "") +
+      awards + fieldsHtml +
+      (videos ? '<div class="videos">' + videos + "</div>" : "") +
+      '<div class="card-links">' + galleryBtn + sources + "</div></div>";
+    if (images.length) {
+      var open = function () { openGallery(images.map(function (i) { return { src: safeUrl(i.src), caption: i.caption || s.title }; }), 0); };
+      card.querySelector(".gallery-btn").onclick = open;
+      card.querySelector(".card-media").style.cursor = "zoom-in";
+      card.querySelector(".card-media").onclick = open;
+    }
+    return card;
+  }
+
+  /* ---------- تحميل المحتوى ---------- */
+  fetch("data/content.json", { cache: "no-cache" })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (data) {
+      var site = data.site || {};
+      document.getElementById("heroName").textContent = site.name || "مصطفى فجل";
+      document.getElementById("heroBio").textContent = (page === "mapping" ? site.bioMapping : site.bio) || "";
+      document.getElementById("comingSoon").textContent = (page === "mapping" ? site.comingSoonMapping : site.comingSoon) || "";
+      document.getElementById("heroTagline").textContent = (page === "mapping" ? site.taglineMapping : site.tagline) || "";
+      siteData = data;
+      waUrl = safeUrl(site.whatsappUrl) || ("https://wa.me/" + (site.whatsappUsername || "mfagal"));
+      var heroWa = document.getElementById("heroWhats");
+      heroWa.href = waUrl;
+      heroWa.textContent = "واتساب @" + (site.whatsappUsername || "mfagal");
+      var contactWa = document.getElementById("contactWhats");
+      if (contactWa) { contactWa.href = waUrl; contactWa.textContent = "@" + (site.whatsappUsername || "mfagal"); }
+      var heroImg = document.getElementById("heroImage");
+      if (heroImg && safeUrl(site.heroImage)) { heroImg.src = safeUrl(site.heroImage); heroImg.hidden = false; }
+
+      var newsGrid = document.getElementById("newsGrid");
+      if (newsGrid) {
+        var news = (data.news || []).filter(function (n) { return n && n.visible !== false && n.title; });
+        newsGrid.innerHTML = news.map(function (n) {
+          return '<article class="card"><div class="card-body">' +
+            (n.date ? '<p class="meta">' + esc(n.date) + "</p>" : "") +
+            "<h3>" + esc(n.title) + "</h3>" +
+            (n.text ? '<p class="desc">' + esc(n.text) + "</p>" : "") +
+            (safeUrl(n.url) ? '<div class="card-links"><a class="chip" href="' + esc(safeUrl(n.url)) + '" target="_blank" rel="noopener">' + esc(n.label || "رابط الخبر") + "</a></div>" : "") +
+            "</div></article>";
+        }).join("");
+        var newsSection = document.getElementById("news");
+        if (newsSection && !news.length) newsSection.hidden = true;
+      }
+
+      var shows = (page === "mapping" ? data.mappingShows : data.directingShows) || [];
+      shows = shows.filter(function (s) { return s && s.visible !== false && s.title; });
+      var grid = document.getElementById("showsGrid");
+      grid.innerHTML = "";
+      shows.forEach(function (s) { grid.appendChild(showCard(s)); });
+      if (!shows.length) grid.innerHTML = '<p class="loading">لا توجد أعمال معروضة حاليًا.</p>';
+
+      var awardCount = shows.reduce(function (n, s) { return n + (s.awards || []).length; }, 0);
+      document.getElementById("counters").innerHTML =
+        '<div class="counter"><b>' + shows.length + "</b><span>" + (page === "mapping" ? "عمل فيديو مابينج" : "عرض من إخراجي") + "</span></div>" +
+        (awardCount ? '<div class="counter"><b>' + awardCount + "</b><span>جائزة وتكريم</span></div>" : "");
+
+      var awardsGrid = document.getElementById("awardsGrid");
+      if (awardsGrid) {
+        var items = [];
+        shows.forEach(function (s) { (s.awards || []).forEach(function (a) { items.push({ show: s.title, award: a }); }); });
+        awardsGrid.innerHTML = items.map(function (i) {
+          return '<article class="card"><div class="card-body"><h3>🏆 ' + esc(i.show) + '</h3><p class="desc">' + esc(i.award) + "</p></div></article>";
+        }).join("") || '<p class="loading">—</p>';
+      }
+
+      document.getElementById("quotesGrid").innerHTML = (data.quotes || []).map(function (q) {
+        return '<article class="card"><div class="card-body"><p class="quote">“' + esc(q.text) + '”</p><footer>' + esc(q.source || "") + "</footer></div></article>";
+      }).join("");
+    })
+    .catch(function () {
+      document.getElementById("showsGrid").innerHTML =
+        '<p class="loading">تعذّر تحميل المحتوى. لو بتفتح الملف من جهازك مباشرة، شغّل خادمًا محليًا بسيطًا (راجع README).</p>';
+    });
+
+  /* ---------- نموذج واتساب ---------- */
+  var form = document.getElementById("briefForm");
+  var status = document.getElementById("formStatus");
+  function briefText() {
+    var fd = new FormData(form), lines = [];
+    lines.push(page === "mapping" ? "موجز مشروع فيديو مابينج — من موقع مصطفى فجل" : "طلب تواصل/حجز — من موقع مصطفى فجل");
+    var labels = { name: "الاسم", org: page === "mapping" ? "العرض/المشروع" : "الجهة/المسرح", type: "نوع الطلب", venue: "المكان", when: "الموعد", details: "التفاصيل" };
+    Object.keys(labels).forEach(function (k) {
+      var v = (fd.get(k) || "").toString().trim();
+      if (v) lines.push(labels[k] + ": " + v);
+    });
+    return lines.join("\n");
+  }
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    window.open(waUrl + "?text=" + encodeURIComponent(briefText()), "_blank");
+    status.textContent = "اتفتح واتساب والطلب جاهز، دوس إرسال هناك.";
+  });
+  document.getElementById("copyBrief").onclick = function () {
+    var done = function () { status.textContent = "اتنسخ، الصقه في أي محادثة."; };
+    if (navigator.clipboard) navigator.clipboard.writeText(briefText()).then(done, done);
+    else done();
+  };
+  var dl = document.getElementById("downloadBrief");
+  if (dl) dl.onclick = function () {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([briefText()], { type: "text/plain;charset=utf-8" }));
+    a.download = "موجز-المشروع.txt"; a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+
+  /* ---------- تحميل السيرة الذاتية ---------- */
+  var cvBtn = document.getElementById("downloadCv");
+  if (cvBtn) cvBtn.onclick = function () {
+    var d = siteData || {}, site = d.site || {}, lines = [];
+    lines.push(site.name || "مصطفى فجل");
+    if (site.tagline) lines.push(site.tagline);
+    if (site.bio) lines.push("", site.bio);
+    lines.push("", "واتساب: @" + (site.whatsappUsername || "mfagal"));
+    function addShows(title, shows) {
+      if (!shows || !shows.length) return;
+      lines.push("", title);
+      shows.filter(function (s) { return s.visible !== false; }).forEach(function (s) {
+        lines.push("- " + s.title + (s.date ? " (" + s.date + ")" : "") + (s.venue ? " — " + s.venue : ""));
+        (s.awards || []).forEach(function (a) { lines.push("  * " + a); });
+      });
+    }
+    addShows("عروض من إخراجي:", d.directingShows);
+    addShows("أعمال الفيديو مابينج:", d.mappingShows);
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" }));
+    a.download = "مصطفى-فجل-سيرة-ذاتية.txt"; a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  /* ---------- خلفية بروجيكشن (صفحة المابينج) ---------- */
+  var canvas = document.getElementById("projection");
+  if (canvas) {
+    var ctx = canvas.getContext("2d"), W, H, t = 0, mx = .5, my = .5;
+    var hues = [[0, 229, 255], [255, 47, 179], [166, 255, 0]];
+    var hi = 0;
+    function resize() { W = canvas.width = innerWidth; H = canvas.height = innerHeight; }
+    resize(); addEventListener("resize", resize);
+    addEventListener("pointermove", function (e) { mx = e.clientX / innerWidth; my = e.clientY / innerHeight; }, { passive: true });
+    var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function draw() {
+      t += .008;
+      ctx.clearRect(0, 0, W, H);
+      var c = hues[hi], rgb = function (a) { return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")"; };
+      var vx = W * (.3 + mx * .4), vy = H * .32;
+      ctx.strokeStyle = rgb(.16); ctx.lineWidth = 1;
+      for (var i = -10; i <= 10; i++) {
+        ctx.beginPath(); ctx.moveTo(vx, vy); ctx.lineTo(W / 2 + i * W * .14, H); ctx.stroke();
+      }
+      for (var j = 0; j < 12; j++) {
+        var p = ((j / 12 + t * .12) % 1), y = vy + Math.pow(p, 2.2) * (H - vy);
+        ctx.strokeStyle = rgb(.05 + p * .16);
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      }
+      for (var b = 0; b < 3; b++) {
+        var bx = W * (.2 + b * .3) + Math.sin(t * 1.4 + b * 2.1) * W * .07;
+        var grad = ctx.createLinearGradient(bx, 0, vx, vy);
+        grad.addColorStop(0, rgb(.20)); grad.addColorStop(1, rgb(0));
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.moveTo(bx - 8, 0); ctx.lineTo(bx + 8, 0); ctx.lineTo(vx, vy); ctx.closePath(); ctx.fill();
+      }
+      for (var k = 0; k < 40; k++) {
+        var px = (k * 137.5 + Math.sin(t + k) * 22) % W;
+        var py = (k * 89.3 + t * 26 * (1 + (k % 5) / 5)) % H;
+        ctx.fillStyle = rgb(.28 + .3 * Math.abs(Math.sin(t * 2 + k)));
+        ctx.fillRect(px, py, 2, 2);
+      }
+      if (!reduced) requestAnimationFrame(draw);
+    }
+    draw();
+    var sw = document.getElementById("colorSwitch");
+    if (sw) sw.onclick = function () {
+      hi = (hi + 1) % hues.length;
+      document.body.classList.remove("hue-magenta", "hue-lime");
+      if (hi === 1) document.body.classList.add("hue-magenta");
+      if (hi === 2) document.body.classList.add("hue-lime");
+      if (reduced) draw();
+    };
+  }
+})();

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مصطفى فجل — فيديو مابينج</title>
+<meta name="description" content="أعمال الفيديو مابينج والمؤثرات البصرية للمصمم مصطفى فجل، وطلب مشروع عبر واتساب.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="theme-mapping" data-page="mapping">
+<canvas id="projection" aria-hidden="true"></canvas>
+<header class="nav">
+  <a class="brand" href="mapping.html">مصطفى فجل <span>VIDEO MAPPING</span></a>
+  <nav>
+    <a href="#shows">الأعمال</a>
+    <a href="#quotes">قالوا عني</a>
+    <a href="#contact">اطلب مشروعك</a>
+    <button class="switch" id="colorSwitch" type="button">لون الإسقاط</button>
+    <a class="switch" href="index.html">صفحة الإخراج ←</a>
+  </nav>
+</header>
+<main>
+  <section class="hero">
+    <img id="heroImage" class="hero-image" alt="مصطفى فجل" hidden>
+    <p class="kicker">◈ إسقاط ضوئي · مؤثرات بصرية · سينوغرافيا رقمية</p>
+    <h1 id="heroName">مصطفى فجل</h1>
+    <p class="tagline" id="heroTagline">مصمم فيديو مابينج ومؤثرات بصرية</p>
+    <p class="bio" id="heroBio"></p>
+    <div class="hero-actions">
+      <a class="btn primary" href="#shows">شاهد الأعمال</a>
+      <a class="btn" href="index.html">أعمال الإخراج</a>
+      <button type="button" class="btn" id="downloadCv">تحميل السيرة الذاتية</button>
+      <a class="btn wa" id="heroWhats" href="https://wa.me/mfagal" target="_blank" rel="noopener">واتساب @mfagal</a>
+    </div>
+    <div class="counters" id="counters"></div>
+  </section>
+  <section id="news" class="section">
+    <h2>آخر الأخبار</h2>
+    <div class="grid" id="newsGrid"></div>
+  </section>
+  <section id="shows" class="section">
+    <h2>أعمال الفيديو مابينج</h2>
+    <div class="grid" id="showsGrid"><p class="loading">جاري تحميل الأعمال…</p></div>
+  </section>
+  <section id="quotes" class="section">
+    <h2>قالوا عني</h2>
+    <div class="grid" id="quotesGrid"></div>
+  </section>
+  <section class="section soon">
+    <h2>قريبًا</h2>
+    <p id="comingSoon"></p>
+  </section>
+  <section id="contact" class="section contact">
+    <h2>موجز المشروع</h2>
+    <p>املأ الموجز ودوس «إرسال على واتساب»، هيفتح محادثة مع مصطفى فجل <a id="contactWhats" href="https://wa.me/mfagal" target="_blank" rel="noopener">@mfagal</a> والموجز مكتوب جاهز.</p>
+    <form id="briefForm">
+      <label>الاسم<input name="name" required placeholder="اسمك"></label>
+      <label>اسم العرض / المشروع<input name="org" placeholder="اسم العرض"></label>
+      <label>المسرح / المكان<input name="venue" placeholder="مكان العرض"></label>
+      <label>موعد العرض<input name="when" placeholder="مثال: مارس 2027"></label>
+      <label class="wide">طبيعة المشروع وتفاصيله<textarea name="details" rows="4" placeholder="مساحة الإسقاط، عدد المشاهد، أي تفاصيل…"></textarea></label>
+      <div class="form-actions wide">
+        <button type="submit" class="btn wa">إرسال على واتساب</button>
+        <button type="button" class="btn" id="copyBrief">نسخ الموجز</button>
+        <button type="button" class="btn" id="downloadBrief">تحميل الموجز</button>
+      </div>
+      <p class="status wide" id="formStatus" role="status"></p>
+    </form>
+  </section>
+</main>
+<footer>
+  <p>مصطفى فجل — فيديو مابينج ومؤثرات بصرية</p>
+  <a href="index.html">صفحة الإخراج ←</a>
+</footer>
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lb-close" aria-label="إغلاق">✕</button>
+  <button class="lb-prev" aria-label="السابق">‹</button>
+  <figure><img alt=""><figcaption></figcaption></figure>
+  <button class="lb-next" aria-label="التالي">›</button>
+  <p class="lb-count"></p>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>
