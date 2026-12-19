@@ -120,6 +120,102 @@
     return { current: function () { return idx; } };
   }
 
+
+  /* ---------- سلايد خلفية الهيدر ---------- */
+  function setupHeroSlideshow(shows) {
+    var box = document.getElementById("heroBg");
+    if (!box) return;
+    // توزيع الصور بالتناوب بين العروض حتى تظهر كل العروض، بحد أقصى 10 صور
+    var slides = [], seen = {};
+    for (var round = 0; slides.length < 10; round++) {
+      var added = false;
+      shows.forEach(function (sh) {
+        var im = (sh.images || []).filter(function (i) { return i && safeUrl(i.src); })[round];
+        if (im && slides.length < 10 && !seen[im.src]) {
+          seen[im.src] = true; added = true;
+          slides.push({ src: safeUrl(im.src), title: sh.title });
+        }
+      });
+      if (!added) break;
+    }
+    if (!slides.length) return;
+    var idx = 0, timer = null, paused = false, visible = false, loaded = {}, skipped = {};
+    var imgs = slides.map(function (sl, i) {
+      var el = document.createElement("img");
+      el.alt = ""; el.decoding = "async";
+      el.loading = i === 0 ? "eager" : "lazy";
+      if (i === 0) el.classList.add("active");
+      el.addEventListener("load", function () {
+        // الصور الطولية (بوسترات غالبًا) لا تناسب خلفية عريضة
+        if (el.naturalHeight > el.naturalWidth * 1.05 && slides.length > 1) {
+          skipped[i] = true;
+          if (i === idx) go(idx + 1);
+        } else if (i === idx) {
+          box.classList.add("ready");
+        }
+      });
+      el.addEventListener("error", function () {
+        skipped[i] = true;
+        if (i === idx && slides.length > 1) go(idx + 1);
+      });
+      box.appendChild(el);
+      return el;
+    });
+    var caption = document.createElement("div");
+    caption.className = "hero-caption";
+    caption.textContent = slides[0].title;
+    box.appendChild(caption);
+    function preload(i) {
+      i = ((i % slides.length) + slides.length) % slides.length;
+      if (!loaded[i]) { loaded[i] = true; imgs[i].src = slides[i].src; }
+      return i;
+    }
+    function nextUsable(from) {
+      for (var n = 0; n < slides.length; n++) {
+        var i = ((from + n) % slides.length + slides.length) % slides.length;
+        if (!skipped[i]) return i;
+      }
+      return idx;
+    }
+    function go(next) {
+      var target = nextUsable(next);
+      preload(target);
+      if (target === idx) { caption.textContent = slides[idx].title; return; }
+      imgs[idx].classList.remove("active");
+      idx = target;
+      imgs[idx].classList.add("active");
+      if (imgs[idx].complete && imgs[idx].naturalWidth) box.classList.add("ready");
+      caption.textContent = slides[idx].title;
+      preload(nextUsable(idx + 1));
+    }
+    function stop() { if (timer) { clearInterval(timer); timer = null; } }
+    function start() {
+      stop();
+      if (slides.length < 2 || reducedMotion.matches || paused || !visible || document.hidden) return;
+      timer = setInterval(function () { go(idx + 1); }, 4000);
+    }
+    preload(0);
+    var hero = box.parentElement;
+    var io = ("IntersectionObserver" in window) ? new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        visible = e.isIntersecting;
+        if (visible) { preload(nextUsable(idx + 1)); start(); }
+        else stop();
+      });
+    }, { threshold: .08 }) : null;
+    if (io) io.observe(hero); else { visible = true; preload(1); start(); }
+    ["mouseenter", "focusin"].forEach(function (ev) {
+      hero.addEventListener(ev, function () { paused = true; stop(); }, { passive: true });
+    });
+    ["mouseleave", "focusout"].forEach(function (ev) {
+      hero.addEventListener(ev, function () { paused = false; start(); }, { passive: true });
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) stop(); else start();
+    });
+    if (reducedMotion.addEventListener) reducedMotion.addEventListener("change", start);
+  }
+
   /* ---------- كارت عرض ---------- */
   function showCard(s) {
     var images = (s.images || []).filter(function (i) { return i && safeUrl(i.src); });
@@ -199,6 +295,7 @@
 
       var shows = (page === "mapping" ? data.mappingShows : data.directingShows) || [];
       shows = shows.filter(function (s) { return s && s.visible !== false && s.title; });
+      setupHeroSlideshow(shows);
       var grid = document.getElementById("showsGrid");
       grid.innerHTML = "";
       shows.forEach(function (s) { grid.appendChild(showCard(s)); });
