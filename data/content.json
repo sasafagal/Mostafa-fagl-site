@@ -325,15 +325,24 @@
       ],
       "sources": [
         {
-          "label": "الشرق — مهرجان القاهرة للمسرح",
-          "url": "https://al-sharq.com/tags/%D9%85%D9%87%D8%B1%D8%AC%D8%A7%D9%86-%D8%A7%D9%84%D9%82%D8%A7%D9%87%D8%B1%D8%A9-%D9%84%D9%84%D9%85%D8%B3%D8%B1%D8%AD"
-        },
-        {
-          "label": "الشرق — مهرجان المسرح العربي",
-          "url": "https://al-sharq.com/tags/%D9%85%D9%87%D8%B1%D8%AC%D8%A7%D9%86-%D8%A7%D9%84%D9%85%D8%B3%D8%B1%D8%AD-%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A"
+          "label": "الشرق — إبداع قطري يتألق في مهرجان القاهرة للمسرح",
+          "url": "https://al-sharq.com/article/05/09/2025/الساعة-التاسعة-إبداع-قطري-يتألق-في-مهرجان-القاهرة-للمسرح"
         }
       ],
-      "images": []
+      "images": [
+        {
+          "src": "assets/images/al-saa-al-tasia-1.jpg",
+          "caption": "مشهد من العرض بمهرجان القاهرة الدولي للمسرح التجريبي"
+        },
+        {
+          "src": "assets/images/al-saa-al-tasia-2.jpg",
+          "caption": "غلاف نشرة المهرجان التجريبي"
+        },
+        {
+          "src": "assets/images/al-saa-al-tasia-3.jpg",
+          "caption": "مشهد من العرض بمهرجان المسرح العربي بالقاهرة"
+        }
+      ]
     },
     {
       "id": "adagio",
