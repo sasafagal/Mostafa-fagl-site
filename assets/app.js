@@ -193,28 +193,76 @@
   };
 
 
-  /* ---------- تحميل السيرة الذاتية ---------- */
+  /* ---------- تحميل السيرة الذاتية PDF ---------- */
   var cvBtn = document.getElementById("downloadCv");
   if (cvBtn) cvBtn.onclick = function () {
-    var d = siteData || {}, site = d.site || {}, lines = [];
-    lines.push(site.name || "مصطفى فجل");
-    if (site.tagline) lines.push(site.tagline);
-    if (site.bio) lines.push("", site.bio);
-    lines.push("", "واتساب: @" + (site.whatsappUsername || "mfagal"));
-    function addShows(title, shows) {
-      if (!shows || !shows.length) return;
-      lines.push("", title);
-      shows.filter(function (s) { return s.visible !== false; }).forEach(function (s) {
-        lines.push("- " + s.title + (s.date ? " (" + s.date + ")" : "") + (s.venue ? " — " + s.venue : ""));
-        (s.awards || []).forEach(function (a) { lines.push("  * " + a); });
-      });
+    var d = siteData || {}, site = d.site || {};
+    if (!window.html2pdf) { alert("جاري تحميل أداة إنشاء PDF، حاول تاني بعد ثواني."); return; }
+    var old = cvBtn.textContent; cvBtn.disabled = true; cvBtn.textContent = "جاري إنشاء PDF…";
+    function showHtml(s) {
+      var img = (s.images || []).filter(function (i) { return i && safeUrl(i.src); })[0];
+      var meta = [s.date || s.year, s.venue, s.author ? "تأليف: " + s.author : "", s.director ? "إخراج: " + s.director : ""].filter(Boolean).join(" · ");
+      var awards = (s.awards || []).map(function (a) { return '<div style="color:#8a6d1f">🏆 ' + esc(a) + "</div>"; }).join("");
+      var fields = (s.customFields || []).filter(function (f) { return f && f.label; })
+        .map(function (f) { return esc(f.label) + ": " + esc(f.value); }).join(" · ");
+      var sources = (s.sources || []).filter(function (x) { return x && safeUrl(x.url); })
+        .map(function (x) { return esc(x.label || "مصدر") + ": " + esc(safeUrl(x.url)); }).join("<br>");
+      return '<div style="display:flex;gap:14px;border:1px solid #e3d9c8;border-radius:12px;padding:12px;margin:0 0 12px;page-break-inside:avoid;background:#fff">' +
+        (img ? '<img src="' + esc(safeUrl(img.src)) + '" style="width:150px;height:100px;object-fit:cover;border-radius:8px;flex:none">' : "") +
+        '<div style="flex:1"><div style="font-size:19px;font-weight:800;color:#2a1450">' + esc(s.title) + "</div>" +
+        (meta ? '<div style="color:#666;font-size:12.5px">' + esc(meta) + "</div>" : "") +
+        (s.description ? '<div style="font-size:13.5px;margin-top:4px">' + esc(s.description) + "</div>" : "") +
+        awards +
+        (fields ? '<div style="font-size:12.5px;color:#555;margin-top:4px">' + fields + "</div>" : "") +
+        (sources ? '<div style="font-size:10.5px;color:#888;margin-top:5px;direction:ltr;text-align:left">' + sources + "</div>" : "") +
+        "</div></div>";
     }
-    addShows("عروض من إخراجي:", d.directingShows);
-    addShows("أعمال الفيديو مابينج:", d.mappingShows);
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" }));
-    a.download = "مصطفى-فجل-سيرة-ذاتية.txt"; a.click();
-    URL.revokeObjectURL(a.href);
+    function section(title, shows) {
+      shows = (shows || []).filter(function (s) { return s && s.visible !== false && s.title; });
+      if (!shows.length) return "";
+      return '<h2 style="font-size:22px;color:#2a1450;border-bottom:3px solid #e8c56a;padding-bottom:6px;margin:26px 0 14px">' + title + "</h2>" + shows.map(showHtml).join("");
+    }
+    var quotes = (d.quotes || []).map(function (q) {
+      return '<div style="border-right:4px solid #e8c56a;padding:6px 12px;margin:0 0 10px;background:#fbf7ee">“' + esc(q.text) + '”<div style="color:#888;font-size:12px">' + esc(q.source || "") + "</div></div>";
+    }).join("");
+    var el = document.createElement("div");
+    el.dir = "rtl";
+    el.style.cssText = "width:794px;padding:44px 48px;background:#fff;color:#222;font-family:'Segoe UI',Tahoma,Arial,sans-serif;line-height:1.75";
+    el.innerHTML =
+      '<div style="text-align:center;border-bottom:4px solid #2a1450;padding-bottom:18px">' +
+      (safeUrl(site.heroImage) ? '<img src="' + esc(safeUrl(site.heroImage)) + '" style="width:120px;height:120px;object-fit:cover;border-radius:50%;border:3px solid #e8c56a">' : "") +
+      '<div style="font-size:38px;font-weight:900;color:#2a1450">' + esc(site.name || "مصطفى فجل") + "</div>" +
+      '<div style="color:#8a6d1f;font-size:16px">' + esc(site.tagline || "") + "</div>" +
+      '<div style="color:#555;font-size:14px">فيديو مابينج ومؤثرات بصرية</div>' +
+      '<div style="margin-top:8px;font-size:14px">واتساب: <b>@' + esc(site.whatsappUsername || "mfagal") + "</b> · https://wa.me/" + esc(site.whatsappUsername || "mfagal") + "</div></div>" +
+      (site.bio ? '<p style="font-size:15px;margin:18px 0 0">' + esc(site.bio) + "</p>" : "") +
+      (site.bioMapping ? '<p style="font-size:15px;margin:8px 0 0">' + esc(site.bioMapping) + "</p>" : "") +
+      section("عروض من إخراجي", d.directingShows) +
+      section("أعمال الفيديو مابينج", d.mappingShows) +
+      (quotes ? '<h2 style="font-size:22px;color:#2a1450;border-bottom:3px solid #e8c56a;padding-bottom:6px;margin:26px 0 14px">قالوا عني</h2>' + quotes : "") +
+      '<div style="text-align:center;color:#999;font-size:11px;margin-top:28px;border-top:1px solid #eee;padding-top:10px">مصطفى فجل — مخرج مسرحي ومصمم فيديو مابينج · واتساب @' + esc(site.whatsappUsername || "mfagal") + "</div>";
+    var holder = document.createElement("div");
+    holder.style.cssText = "position:fixed;left:-10000px;top:0";
+    holder.appendChild(el); document.body.appendChild(holder);
+    var imgs = el.querySelectorAll("img"), waits = [];
+    imgs.forEach(function (im) {
+      if (!im.complete) waits.push(new Promise(function (res) { im.onload = im.onerror = res; }));
+    });
+    Promise.all(waits).then(function () {
+      return window.html2pdf().set({
+        margin: [10, 10, 12, 10],
+        filename: "مصطفى-فجل-سيرة-ذاتية.pdf",
+        image: { type: "jpeg", quality: 0.92 },
+        html2canvas: { scale: 2, useCORS: true, logging: false },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+        pagebreak: { mode: ["css", "legacy"] }
+      }).from(el).save();
+    }).then(function () {
+      holder.remove(); cvBtn.disabled = false; cvBtn.textContent = old;
+    }).catch(function () {
+      holder.remove(); cvBtn.disabled = false; cvBtn.textContent = old;
+      alert("حصلت مشكلة في إنشاء PDF، حاول تاني.");
+    });
   };
 
   /* ---------- خلفية بروجيكشن (صفحة المابينج) ---------- */
@@ -228,11 +276,11 @@
     addEventListener("pointermove", function (e) { mx = e.clientX / innerWidth; my = e.clientY / innerHeight; }, { passive: true });
     var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     function draw() {
-      t += .008;
+      t += .0015;
       ctx.clearRect(0, 0, W, H);
       var c = hues[hi], rgb = function (a) { return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")"; };
       var vx = W * (.3 + mx * .4), vy = H * .32;
-      ctx.strokeStyle = rgb(.30); ctx.lineWidth = 1;
+      ctx.strokeStyle = rgb(.10); ctx.lineWidth = 1;
       for (var i = -10; i <= 10; i++) {
         ctx.beginPath(); ctx.moveTo(vx, vy); ctx.lineTo(W / 2 + i * W * .14, H); ctx.stroke();
       }
@@ -244,14 +292,14 @@
       for (var b = 0; b < 3; b++) {
         var bx = W * (.2 + b * .3) + Math.sin(t * 1.4 + b * 2.1) * W * .07;
         var grad = ctx.createLinearGradient(bx, 0, vx, vy);
-        grad.addColorStop(0, rgb(.38)); grad.addColorStop(1, rgb(0));
+        grad.addColorStop(0, rgb(.10)); grad.addColorStop(1, rgb(0));
         ctx.fillStyle = grad;
         ctx.beginPath(); ctx.moveTo(bx - 8, 0); ctx.lineTo(bx + 8, 0); ctx.lineTo(vx, vy); ctx.closePath(); ctx.fill();
       }
-      for (var k = 0; k < 80; k++) {
+      for (var k = 0; k < 18; k++) {
         var px = (k * 137.5 + Math.sin(t + k) * 22) % W;
         var py = (k * 89.3 + t * 26 * (1 + (k % 5) / 5)) % H;
-        ctx.fillStyle = rgb(.28 + .3 * Math.abs(Math.sin(t * 2 + k)));
+        ctx.fillStyle = rgb(.10 + .12 * Math.abs(Math.sin(t * 2 + k)));
         ctx.fillRect(px, py, 2, 2);
       }
 
@@ -321,42 +369,4 @@
   }
   watch();
   new MutationObserver(function () { watch(); }).observe(document.body, { childList: true, subtree: true });
-  // ميل الكروت مع الماوس + بقعة ضوء
-  if (!reduced && matchMedia("(hover:hover)").matches) {
-    document.addEventListener("pointermove", function (e) {
-      var card = e.target.closest && e.target.closest(".card");
-      document.querySelectorAll(".card.tilting").forEach(function (c) {
-        if (c !== card) { c.classList.remove("tilting"); c.style.transform = ""; }
-      });
-      if (!card) return;
-      var r = card.getBoundingClientRect();
-      var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-      card.classList.add("tilting");
-      card.style.setProperty("--mx", (x * 100) + "%");
-      card.style.setProperty("--my", (y * 100) + "%");
-      card.style.transform = "perspective(900px) rotateY(" + ((x - .5) * 10) + "deg) rotateX(" + ((.5 - y) * 8) + "deg) translateY(-5px)";
-    }, { passive: true });
-  }
-  // غبار ذهبي طافي (صفحة الإخراج)
-  if (page === "directing") {
-    var cv = document.createElement("canvas"); cv.id = "goldDust"; cv.setAttribute("aria-hidden", "true");
-    document.body.appendChild(cv);
-    var ctx = cv.getContext("2d"), W, H, t = 0;
-    var N = innerWidth < 640 ? 45 : 90, dots = [];
-    function resize() { W = cv.width = innerWidth; H = cv.height = innerHeight; }
-    resize(); addEventListener("resize", resize);
-    for (var i = 0; i < N; i++) dots.push({ x: Math.random(), y: Math.random(), r: .8 + Math.random() * 2.4, s: .12 + Math.random() * .5, p: Math.random() * 6.28 });
-    (function draw() {
-      t += .012; ctx.clearRect(0, 0, W, H);
-      dots.forEach(function (d) {
-        var x = (d.x + Math.sin(t * d.s + d.p) * .015) * W;
-        var y = ((d.y - t * .008 * d.s) % 1 + 1) % 1 * H;
-        var a = .25 + .65 * Math.abs(Math.sin(t * 1.6 * d.s + d.p));
-        ctx.beginPath(); ctx.arc(x, y, d.r, 0, 6.29);
-        ctx.fillStyle = "rgba(255,214,120," + a + ")";
-        ctx.shadowColor = "rgba(255,190,80,.9)"; ctx.shadowBlur = 9; ctx.fill(); ctx.shadowBlur = 0;
-      });
-      if (!reduced) requestAnimationFrame(draw);
-    })();
-  }
 })();

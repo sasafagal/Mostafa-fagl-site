@@ -127,3 +127,30 @@ body>footer a{color:var(--accent)}
 .theme-mapping .counter{box-shadow:0 0 20px color-mix(in srgb,var(--accent) 30%,transparent)}
 @media (max-width:640px){.curtain{width:6vw}@keyframes curtainOpen{from{width:50vw;max-width:50vw}to{width:6vw;max-width:60px}}.spot{width:62vw}.theme-directing::before{height:38px}}
 @media (prefers-reduced-motion:reduce){.curtain,.hero h1,.kicker,.tagline,.bio,.hero-actions,.counters,.counter b,.theme-mapping .card{animation:none}.reveal{opacity:1;transform:none}}
+
+/* ===== نسخة احترافية هادية ===== */
+.theme-directing{background:linear-gradient(180deg,#241239,#180b2b 55%,#140826) fixed,#180b2b}
+.theme-mapping{background:linear-gradient(180deg,#08101f,#050914 60%) fixed,#050914}
+.curtain{width:14px;max-width:14px;animation:none;opacity:.55;box-shadow:none;background:linear-gradient(90deg,#3d0822,#6d123f,#3d0822)}
+.curtain-r{border-left:1px solid rgba(232,197,106,.5)}
+.curtain-l{border-right:1px solid rgba(232,197,106,.5)}
+.theme-directing::before{display:none}
+.spot{display:none}
+#goldDust{display:none}
+#projection{opacity:.28}
+.hero{padding-top:9vh}
+.hero::after{display:none}
+.hero h1{font-size:clamp(2.6rem,8vw,4.6rem);animation:none;filter:none;background:linear-gradient(90deg,var(--accent),#fff8e6);-webkit-background-clip:text;background-clip:text}
+.theme-mapping .hero h1{filter:none}
+.kicker,.tagline,.bio,.hero-actions,.counters{animation:heroIn .7s ease both}
+.counter b{animation:none}
+.card{transform:none!important;box-shadow:0 10px 28px rgba(0,0,0,.28)}
+.card::before{display:none}
+.card:hover{transform:translateY(-3px)!important;box-shadow:0 14px 34px rgba(0,0,0,.34)}
+.theme-mapping .card{border:1px solid var(--line);background:var(--card);animation:none;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+.theme-mapping .card:hover{box-shadow:0 14px 34px rgba(0,0,0,.36)}
+.reveal{opacity:0;transform:translateY(14px)}
+.reveal.in{transition:opacity .55s ease,transform .55s ease}
+.section h2{text-shadow:none}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.3)}
+@media (max-width:640px){.curtain{width:8px;max-width:8px}}
