@@ -56,11 +56,76 @@
     return '<a class="chip" href="' + esc(url) + '" target="_blank" rel="noopener">▶ شاهد الفيديو</a>';
   }
 
+
+  /* ---------- سلايد صور الكارت ---------- */
+  var slideSeq = 0;
+  var reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  function setupSlideshow(mediaEl, images, title) {
+    if (images.length < 2) return { current: function () { return 0; } };
+    var idx = 0, timer = null, paused = false, visible = false, loaded = {};
+    var imgs = images.map(function (im, i) {
+      var el = document.createElement("img");
+      el.className = "slide-img" + (i === 0 ? " active" : "");
+      el.alt = im.caption || title || "";
+      el.loading = "lazy"; el.decoding = "async";
+      if (i === 0) { el.src = safeUrl(im.src); loaded[0] = true; }
+      mediaEl.appendChild(el);
+      return el;
+    });
+    var dots = document.createElement("div");
+    dots.className = "slide-dots"; dots.setAttribute("aria-hidden", "true");
+    images.forEach(function (_, i) {
+      var d = document.createElement("i"); if (i === 0) d.className = "on"; dots.appendChild(d);
+    });
+    mediaEl.appendChild(dots);
+    function preload(i) {
+      i = (i + images.length) % images.length;
+      if (!loaded[i]) { loaded[i] = true; imgs[i].src = safeUrl(images[i].src); }
+    }
+    function go(next) {
+      preload(next);
+      imgs[idx].classList.remove("active");
+      dots.children[idx].classList.remove("on");
+      idx = (next + images.length) % images.length;
+      imgs[idx].classList.add("active");
+      dots.children[idx].classList.add("on");
+      preload(idx + 1);
+    }
+    function stop() { if (timer) { clearInterval(timer); timer = null; } }
+    function start() {
+      stop();
+      if (reducedMotion.matches || paused || !visible || document.hidden) return;
+      timer = setInterval(function () { go(idx + 1); }, 3000);
+    }
+    // إزاحة بداية كل كارت حتى لا تتبدل كل الصور في نفس اللحظة
+    var offset = (slideSeq++ % 5) * 600;
+    var io = ("IntersectionObserver" in window) ? new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        visible = e.isIntersecting;
+        if (visible) { preload(idx + 1); setTimeout(start, offset); }
+        else stop();
+      });
+    }, { threshold: .25 }) : null;
+    if (io) io.observe(mediaEl); else { visible = true; start(); }
+    ["mouseenter", "touchstart", "focusin"].forEach(function (ev) {
+      mediaEl.addEventListener(ev, function () { paused = true; stop(); }, { passive: true });
+    });
+    ["mouseleave", "touchend", "touchcancel", "focusout"].forEach(function (ev) {
+      mediaEl.addEventListener(ev, function () { paused = false; start(); }, { passive: true });
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) stop(); else start();
+    });
+    if (reducedMotion.addEventListener) reducedMotion.addEventListener("change", start);
+    return { current: function () { return idx; } };
+  }
+
   /* ---------- كارت عرض ---------- */
   function showCard(s) {
     var images = (s.images || []).filter(function (i) { return i && safeUrl(i.src); });
-    var media = images.length
+    var media = images.length === 1
       ? '<img src="' + esc(safeUrl(images[0].src)) + '" alt="' + esc(images[0].caption || s.title) + '" loading="lazy">'
+      : images.length ? ""
       : '<div class="placeholder">' + (page === "mapping" ? "◈" : "🎭") + "<small>" + esc(s.title) + "</small></div>";
     var meta = [];
     if (s.date || s.year) meta.push("<b>التاريخ:</b> " + esc(s.date || s.year));
@@ -89,7 +154,8 @@
       (videos ? '<div class="videos">' + videos + "</div>" : "") +
       '<div class="card-links">' + galleryBtn + sources + "</div></div>";
     if (images.length) {
-      var open = function () { openGallery(images.map(function (i) { return { src: safeUrl(i.src), caption: i.caption || s.title }; }), 0); };
+      var slide = setupSlideshow(card.querySelector(".card-media"), images, s.title);
+      var open = function () { openGallery(images.map(function (i) { return { src: safeUrl(i.src), caption: i.caption || s.title }; }), slide.current()); };
       card.querySelector(".gallery-btn").onclick = open;
       card.querySelector(".card-media").style.cursor = "zoom-in";
       card.querySelector(".card-media").onclick = open;

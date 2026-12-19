@@ -171,3 +171,12 @@ body>footer a{color:var(--accent)}
 @keyframes mapBeam{from{transform:translateX(115vw) skewX(-14deg);opacity:0}18%{opacity:1}82%{opacity:1}to{transform:translateX(-35vw) skewX(-14deg);opacity:0}}
 @keyframes mapName{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
 @media (prefers-reduced-motion:reduce){.theme-mapping .map-intro{display:none}}
+
+/* سلايد صور الكارت */
+.card-media{position:relative}
+.card-media .slide-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s ease;pointer-events:none}
+.card-media .slide-img.active{opacity:1}
+.card-media .slide-dots{position:absolute;bottom:8px;inset-inline:0;z-index:3;display:flex;justify-content:center;gap:5px;pointer-events:none}
+.card-media .slide-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45);box-shadow:0 1px 4px rgba(0,0,0,.6);transition:background .3s,transform .3s}
+.card-media .slide-dots i.on{background:var(--accent);transform:scale(1.35)}
+@media (prefers-reduced-motion:reduce){.card-media .slide-img{transition:none}}
