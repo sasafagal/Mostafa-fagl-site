@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة تحكم مصطفى فجل</title>
+<style>
+:root{
+  --plum:#241335; --plum2:#37204f; --gold:#c9a24b; --gold2:#e8c76a;
+  --bg:#f6f1e7; --card:#fffdf8; --ink:#2a2033; --muted:#7a6f83;
+  --line:#e7dcc8; --ok:#1e7d4f; --bad:#b3261e; --radius:16px;
+  --shadow:0 10px 30px rgba(36,19,53,.10);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+button{font-family:inherit;cursor:pointer}
+input,textarea,select{font-family:inherit;font-size:15px;color:var(--ink)}
+a{color:#7a5a12}
+
+/* ---------- شاشة الدخول ---------- */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:radial-gradient(900px 500px at 50% -10%,#4a2a72,#1b0f2e 65%)}
+.login-card{background:var(--card);border-radius:22px;box-shadow:0 30px 70px rgba(0,0,0,.45);
+  max-width:640px;width:100%;padding:34px 34px 28px;border-top:5px solid var(--gold)}
+.login-card .kicker{color:var(--gold);font-weight:700;letter-spacing:.5px;margin:0}
+.login-card h1{margin:6px 0 4px;font-size:30px;color:var(--plum)}
+.login-card p.sub{color:var(--muted);margin:0 0 20px;line-height:1.8}
+.steps{background:#faf4e4;border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:20px}
+.steps h3{margin:0 0 10px;font-size:16px;color:var(--plum)}
+.steps ol{margin:0;padding-inline-start:22px;line-height:2.05;font-size:14.5px}
+.steps code{background:#efe4c8;padding:1px 7px;border-radius:6px;direction:ltr;display:inline-block;font-size:13px}
+.token-row{display:flex;gap:10px;flex-wrap:wrap}
+.token-row input{flex:1;min-width:220px;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;direction:ltr;text-align:left;background:#fff}
+.token-row input:focus{outline:none;border-color:var(--gold)}
+.btn{border:none;border-radius:12px;padding:12px 22px;font-size:15px;font-weight:700;transition:.15s}
+.btn-gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#2a1c05}
+.btn-gold:hover{filter:brightness(1.06)}
+.btn-ghost{background:transparent;border:1.5px solid var(--line);color:var(--plum)}
+.btn-ghost:hover{border-color:var(--gold)}
+.btn:disabled{opacity:.55;cursor:wait}
+.login-note{font-size:13px;color:var(--muted);line-height:1.9;margin-top:16px}
+.demo-link{display:block;margin-top:14px;background:none;border:none;color:#7a5a12;font-size:14px;text-decoration:underline;padding:0}
+
+/* ---------- الهيكل ---------- */
+#app{display:none;min-height:100vh}
+.layout{display:flex;min-height:100vh}
+aside{width:250px;flex:none;background:linear-gradient(180deg,var(--plum),#170b26);color:#f3ead2;
+  padding:26px 16px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+aside .brand{padding:2px 10px 18px;border-bottom:1px solid rgba(232,199,106,.25);margin-bottom:14px}
+aside .brand .k{color:var(--gold2);font-size:12.5px;font-weight:700;letter-spacing:1px}
+aside .brand h2{margin:4px 0 0;font-size:22px;color:#fff}
+aside .brand p{margin:4px 0 0;font-size:12.5px;color:#cbbd9d}
+.nav-btn{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:none;border:none;
+  color:#e9dfc6;font-size:15.5px;padding:12px 14px;border-radius:12px;transition:.15s}
+.nav-btn:hover{background:rgba(255,255,255,.07)}
+.nav-btn.active{background:linear-gradient(135deg,rgba(232,199,106,.28),rgba(201,162,75,.16));color:#fff;
+  box-shadow:inset 0 0 0 1px rgba(232,199,106,.45)}
+.nav-btn .count{margin-inline-start:auto;background:rgba(255,255,255,.14);border-radius:20px;
+  padding:1px 10px;font-size:12.5px}
+aside .spacer{flex:1}
+aside .side-note{font-size:12px;color:#b7a888;line-height:1.9;padding:0 10px}
+.logout{background:none;border:1px solid rgba(255,255,255,.25);color:#e9dfc6;border-radius:12px;padding:10px;font-size:14px}
+.logout:hover{border-color:var(--gold2);color:#fff}
+
+main{flex:1;min-width:0;padding:26px 30px 110px}
+.topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.topbar h2{margin:0;font-size:25px;color:var(--plum)}
+.topbar .hint{color:var(--muted);font-size:14px}
+.dirty-dot{display:none;align-items:center;gap:7px;color:#8a5a00;background:#fdf0d2;border:1px solid #ecd28f;
+  padding:6px 14px;border-radius:20px;font-size:13.5px;font-weight:700}
+.dirty-dot.on{display:inline-flex}
+.publish-bar{position:fixed;bottom:0;inset-inline-start:250px;inset-inline-end:0;z-index:40;
+  background:rgba(255,253,248,.94);backdrop-filter:blur(8px);border-top:1px solid var(--line);
+  padding:14px 30px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.publish-bar .status{font-size:14px;color:var(--muted)}
+.btn-publish{background:linear-gradient(135deg,#2e9e66,#1e7d4f);color:#fff;padding:13px 34px;font-size:16px;border-radius:14px}
+.btn-publish:hover{filter:brightness(1.07)}
+
+/* ---------- كروت وحقول ---------- */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:24px;margin-bottom:20px}
+.panel h3{margin:0 0 16px;color:var(--plum);font-size:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field.full{grid-column:1/-1}
+.field label{font-size:13.5px;font-weight:700;color:var(--plum2)}
+.field input,.field textarea{padding:11px 13px;border:1.5px solid var(--line);border-radius:11px;background:#fff;width:100%}
+.field textarea{min-height:88px;resize:vertical;line-height:1.8}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--gold)}
+.field .help{font-size:12px;color:var(--muted)}
+
+/* قائمة العناصر + المحرر */
+.split{display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start}
+.item-list{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;gap:12px;align-items:center;background:var(--card);border:1.5px solid var(--line);
+  border-radius:14px;padding:10px;cursor:pointer;transition:.15s;text-align:right;width:100%}
+.item:hover{border-color:var(--gold)}
+.item.active{border-color:var(--gold);box-shadow:0 6px 18px rgba(201,162,75,.25)}
+.item img{width:58px;height:58px;object-fit:cover;border-radius:10px;flex:none;background:#e9dfc6}
+.item .ph{width:58px;height:58px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--plum2),var(--plum));color:var(--gold2);font-size:22px}
+.item .t{font-weight:700;font-size:15px;line-height:1.5}
+.item .s{color:var(--muted);font-size:12.5px}
+.item.hidden-item{opacity:.55}
+.badge{display:inline-block;background:#efe4c8;color:#7a5a12;border-radius:14px;padding:0 9px;font-size:11.5px;font-weight:700}
+.add-btn{border:2px dashed var(--gold);background:#fdf8ec;color:#7a5a12;border-radius:14px;padding:14px;
+  font-size:15px;font-weight:700;width:100%}
+.add-btn:hover{background:#faf0d4}
+
+.editor-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.editor-head h3{margin:0;flex:1;font-size:20px}
+.icon-btn{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 13px;font-size:13.5px;font-weight:700;color:var(--plum)}
+.icon-btn:hover{border-color:var(--gold)}
+.icon-btn.danger{color:var(--bad)}
+.icon-btn.danger:hover{border-color:var(--bad)}
+.switch{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--plum);cursor:pointer}
+.switch input{width:19px;height:19px;accent-color:var(--gold)}
+
+.sub-block{border-top:1px dashed var(--line);margin-top:22px;padding-top:18px}
+.sub-block>h4{margin:0 0 12px;color:var(--plum);font-size:16px}
+.rows{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:10px;align-items:flex-start}
+.row input{flex:1;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;min-width:0}
+.row input:focus{outline:none;border-color:var(--gold)}
+.row .del{flex:none;border:1.5px solid var(--line);background:#fff;color:var(--bad);border-radius:10px;
+  width:40px;height:42px;font-size:16px}
+.row .del:hover{border-color:var(--bad)}
+.mini-add{margin-top:10px;background:none;border:1.5px dashed var(--gold);color:#7a5a12;border-radius:10px;
+  padding:9px 18px;font-size:14px;font-weight:700}
+
+.img-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.img-card{border:1.5px solid var(--line);border-radius:13px;overflow:hidden;background:#fff}
+.img-card img{width:100%;height:105px;object-fit:cover;display:block;background:#e9dfc6}
+.img-card .cap{padding:8px}
+.img-card .cap input{width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:13px}
+.img-card .acts{display:flex;gap:6px;padding:0 8px 9px}
+.img-card .acts button{flex:1;border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 0;font-size:12.5px;font-weight:700}
+.img-card .acts button:hover{border-color:var(--gold)}
+.img-card .new-tag{position:absolute}
+.upload-box{border:2px dashed var(--gold);background:#fdf8ec;border-radius:13px;min-height:150px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#7a5a12;
+  font-weight:700;cursor:pointer;text-align:center;padding:14px}
+.upload-box:hover{background:#faf0d4}
+.upload-box small{color:var(--muted);font-weight:400}
+
+/* معاينة حية */
+.preview-wrap{position:sticky;top:22px}
+.preview-label{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:9px}
+.show-card{background:linear-gradient(180deg,#2c1a45,#1d1130);color:#f5eedd;border-radius:18px;overflow:hidden;
+  box-shadow:0 18px 40px rgba(27,15,46,.35);border:1px solid rgba(232,199,106,.35)}
+.show-card img.main{width:100%;height:190px;object-fit:cover;display:block}
+.show-card .noimg{height:120px;display:flex;align-items:center;justify-content:center;font-size:44px;
+  background:radial-gradient(400px 160px at 50% 0%,#4a2a72,#241335)}
+.show-card .body{padding:18px 20px 20px}
+.show-card h4{margin:0 0 6px;font-size:21px;color:#fff}
+.show-card .meta{color:var(--gold2);font-size:13.5px;line-height:1.9}
+.show-card p{color:#ddd2ba;line-height:1.9;font-size:14.5px;margin:10px 0}
+.show-card .award{background:rgba(232,199,106,.14);border:1px solid rgba(232,199,106,.4);color:#f3dfae;
+  border-radius:10px;padding:7px 12px;font-size:13.5px;margin-top:8px}
+.show-card table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px}
+.show-card td{padding:6px 4px;border-top:1px solid rgba(255,255,255,.12);vertical-align:top}
+.show-card td:first-child{color:var(--gold2);font-weight:700;white-space:nowrap;padding-inline-end:12px}
+.editor-cols{display:grid;grid-template-columns:1fr 330px;gap:20px;align-items:start}
+
+#toast{position:fixed;bottom:92px;inset-inline-start:50%;transform:translateX(50%) translateY(20px);z-index:60;
+  background:var(--plum);color:#fff;padding:14px 26px;border-radius:14px;font-size:15px;font-weight:700;
+  box-shadow:0 16px 40px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(50%)}
+#toast a{color:var(--gold2)}
+.empty{color:var(--muted);text-align:center;padding:36px 10px;line-height:2}
+
+@media (max-width:980px){
+  aside{width:74px;padding:18px 10px}
+  aside .brand h2,aside .brand p,aside .brand .k,.nav-btn .lbl,.nav-btn .count,aside .side-note{display:none}
+  .nav-btn{justify-content:center;font-size:20px;padding:13px 0}
+  .publish-bar{inset-inline-start:74px}
+  .split{grid-template-columns:1fr}
+  .editor-cols{grid-template-columns:1fr}
+  .preview-wrap{position:static}
+  .grid{grid-template-columns:1fr}
+  main{padding:20px 16px 120px}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ شاشة الدخول ============ -->
+<section id="login">
+  <div class="login-card">
+    <p class="kicker">🎭 لوحة التحكم</p>
+    <h1>أهلًا يا أستاذ مصطفى</h1>
+    <p class="sub">من هنا تعدّل موقعك بنفسك: العروض والصور والفيديوهات والأخبار، وتدوس «نشر» فيتحدث الموقع لوحده. الدخول بمفتاح GitHub مرة واحدة بس.</p>
+
+    <div class="steps">
+      <h3>ازاي تعمل المفتاح؟ (مرة واحدة، دقيقتين)</h3>
+      <ol>
+        <li>افتح <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">صفحة عمل المفتاح في GitHub</a> وسجّل دخولك.</li>
+        <li>في <code>Token name</code> اكتب أي اسم، مثلًا <code>mostafa-site</code>، واختار مدة انتهاء طويلة من <code>Expiration</code>.</li>
+        <li>في <code>Repository access</code> اختار <code>Only select repositories</code> ثم اختر <code>Mostafa-fagl-site</code> بس.</li>
+        <li>في <code>Permissions</code> ثم <code>Repository permissions</code> دور على <code>Contents</code> وخلّيها <code>Read and write</code>.</li>
+        <li>دوس <code>Generate token</code> وانسخ المفتاح اللي هيظهر (بيبدأ بـ <code>github_pat_</code>) والصقه تحت.</li>
+      </ol>
+    </div>
+
+    <div class="token-row">
+      <input id="tokenInput" type="password" placeholder="github_pat_…" autocomplete="off">
+      <button class="btn btn-gold" id="loginBtn">دخول اللوحة</button>
+    </div>
+    <p class="login-note">🔒 المفتاح بيتحفظ في متصفح جهازك انت بس، ومش بيتبعت لأي حد غير GitHub. وصلاحيته على مستودع الموقع فقط، فحتى لو حد شافه مش هيقدر يلمس أي حاجة تانية في حسابك.</p>
+    <button class="demo-link" id="demoBtn">أو جرّب اللوحة الأول من غير مفتاح (معاينة بس، من غير نشر)</button>
+  </div>
+</section>
+
+<!-- ============ اللوحة ============ -->
+<section id="app">
+  <div class="layout">
+    <aside>
+      <div class="brand">
+        <div class="k">لوحة التحكم</div>
+        <h2>مصطفى فجل</h2>
+        <p>عدّل براحتك، وانشر لما تخلص</p>
+      </div>
+      <nav id="nav"></nav>
+      <div class="spacer"></div>
+      <p class="side-note">التعديلات مش بتتنشر غير لما تدوس «حفظ ونشر». الموقع بيتحدث بعدها بدقيقة تقريبًا.</p>
+      <button class="logout" id="logoutBtn">تسجيل الخروج</button>
+    </aside>
+    <main>
+      <div class="topbar">
+        <h2 id="pageTitle"></h2>
+        <span class="hint" id="pageHint"></span>
+        <span class="dirty-dot" id="dirtyDot">● فيه تعديلات لسه ما اتنشرتش</span>
+      </div>
+      <div id="content"></div>
+    </main>
+  </div>
+  <div class="publish-bar">
+    <button class="btn btn-publish" id="publishBtn">حفظ ونشر 🚀</button>
+    <span class="status" id="publishStatus">كل حاجة منشورة ومحدثة ✅</span>
+  </div>
+</section>
+
+<div id="toast"></div>
+<input type="file" id="filePicker" accept="image/*" multiple hidden>
+
+<script>
+"use strict";
+const OWNER="sasafagal", REPO="Mostafa-fagl-site", BRANCH="main";
+const API="https://api.github.com/repos/"+OWNER+"/"+REPO;
+const RAW="https://raw.githubusercontent.com/"+OWNER+"/"+REPO+"/"+BRANCH+"/";
+const TOKEN_KEY="mf_admin_token";
+
+let token=localStorage.getItem(TOKEN_KEY)||"";
+let demo=false;
+let data=null;              // محتوى content.json
+let dirty=false;
+let section="site";         // القسم الحالي
+let selected={directingShows:0,mappingShows:0,news:0,quotes:0};
+let pendingImages={};       // path -> {b64, url} صور جديدة لسه ما اترفعتش
+let uploadTarget=null;      // {listKey, index} أو {hero:true}
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function toast(msg,ms){
+  const t=$("#toast"); t.innerHTML=msg; t.classList.add("on");
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("on"),ms||4200);
+}
+function setDirty(v){
+  dirty=v;
+  $("#dirtyDot").classList.toggle("on",v);
+  $("#publishStatus").textContent = demo
+    ? "وضع المعاينة: النشر محتاج مفتاح GitHub"
+    : v ? "فيه تعديلات مستنية النشر" : "كل حاجة منشورة ومحدثة ✅";
+}
+
+/* ---------- GitHub API ---------- */
+async function gh(path,opts){
+  opts=opts||{};
+  const r=await fetch(API+path,{
+    method:opts.method||"GET",
+    headers:Object.assign({
+      "Authorization":"Bearer "+token,
+      "Accept":"application/vnd.github+json",
+      "X-GitHub-Api-Version":"2022-11-28"
+    },opts.body?{"Content-Type":"application/json"}:{}),
+    body:opts.body?JSON.stringify(opts.body):undefined
+  });
+  if(!r.ok){
+    let m=""; try{ m=(await r.json()).message||""; }catch(e){}
+    throw new Error(r.status+" "+m);
+  }
+  return r.status===204?null:r.json();
+}
+function b64ToUtf8(b64){
+  const bin=atob(b64.replace(/\n/g,""));
+  const bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+function utf8ToB64(str){
+  const bytes=new TextEncoder().encode(str);
+  let bin=""; bytes.forEach(b=>bin+=String.fromCharCode(b));
+  return btoa(bin);
+}
+
+async function loadData(){
+  if(demo){
+    const r=await fetch("data/content.json?x="+Date.now());
+    if(!r.ok)throw new Error("مش قادر أقرأ ملف المحتوى");
+    data=await r.json();
+  }else{
+    const f=await gh("/contents/data/content.json?ref="+BRANCH);
+    data=JSON.parse(b64ToUtf8(f.content));
+  }
+  // ضمان وجود كل الأقسام
+  data.site=data.site||{}; data.news=data.news||[]; data.quotes=data.quotes||[];
+  data.directingShows=data.directingShows||[]; data.mappingShows=data.mappingShows||[];
+}
+
+async function publish(){
+  if(demo){ toast("وضع المعاينة بس — سجّل دخول بمفتاح GitHub عشان تنشر"); return; }
+  const btn=$("#publishBtn"); btn.disabled=true; btn.textContent="جاري النشر…";
+  try{
+    // 1) آخر حالة للمستودع
+    const ref=await gh("/git/ref/heads/"+BRANCH);
+    const headSha=ref.object.sha;
+    const headCommit=await gh("/git/commits/"+headSha);
+    const baseTree=headCommit.tree.sha;
+    // 2) blobs للصور الجديدة + ملف المحتوى
+    const tree=[];
+    for(const path of Object.keys(pendingImages)){
+      const blob=await gh("/git/blobs",{method:"POST",body:{content:pendingImages[path].b64,encoding:"base64"}});
+      tree.push({path:path,mode:"100644",type:"blob",sha:blob.sha});
+    }
+    const contentBlob=await gh("/git/blobs",{method:"POST",body:{
+      content:utf8ToB64(JSON.stringify(data,null,2)+"\n"),encoding:"base64"}});
+    tree.push({path:"data/content.json",mode:"100644",type:"blob",sha:contentBlob.sha});
+    // 3) tree + commit + تحديث الفرع (نشر واحد)
+    const newTree=await gh("/git/trees",{method:"POST",body:{base_tree:baseTree,tree:tree}});
+    const commit=await gh("/git/commits",{method:"POST",body:{
+      message:"تحديث المحتوى من لوحة التحكم",tree:newTree.sha,parents:[headSha]}});
+    await gh("/git/refs/heads/"+BRANCH,{method:"PATCH",body:{sha:commit.sha}});
+    pendingImages={};
+    setDirty(false);
+    toast("اتنشر ✅ الموقع هيتحدث خلال دقيقة تقريبًا",6000);
+  }catch(e){
+    console.error(e);
+    toast("حصلت مشكلة في النشر: "+esc(e.message)+" — اتأكد إن المفتاح لسه صالح وصلاحيته Contents: Read and write",8000);
+  }finally{
+    btn.disabled=false; btn.textContent="حفظ ونشر 🚀";
+  }
+}
+
+/* ---------- ربط الحقول بالبيانات ---------- */
+function getPath(path){
+  return path.split(".").reduce((o,k)=>o==null?o:o[k],data);
+}
+function setPath(path,val){
+  const parts=path.split("."); let o=data;
+  for(let i=0;i<parts.length-1;i++)o=o[parts[i]];
+  o[parts[parts.length-1]]=val;
+}
+function field(label,path,opts){
+  opts=opts||{};
+  const v=esc(getPath(path)??"");
+  const input=opts.area
+    ? `<textarea data-bind="${path}" placeholder="${esc(opts.ph||"")}">${v}</textarea>`
+    : `<input data-bind="${path}" value="${v}" placeholder="${esc(opts.ph||"")}" ${opts.ltr?'dir="ltr" style="text-align:left"':""}>`;
+  return `<div class="field ${opts.full?"full":""}"><label>${label}</label>${input}
+    ${opts.help?`<span class="help">${opts.help}</span>`:""}</div>`;
+}
+function imgSrc(src){
+  if(!src)return "";
+  if(pendingImages[src])return pendingImages[src].url;
+  if(/^https?:\/\//.test(src)||src.startsWith("data:"))return src;
+  return RAW+src;
+}
+
+/* ---------- التنقل ---------- */
+const SECTIONS=[
+  {key:"site",icon:"🏠",label:"بيانات الموقع",hint:"اسمك ونبذتك وبيانات التواصل"},
+  {key:"news",icon:"📰",label:"آخر الأخبار",hint:"أخبار تظهر في أول الصفحة"},
+  {key:"quotes",icon:"💬",label:"قالوا عني",hint:"اقتباسات من النقاد والصحافة"},
+  {key:"directingShows",icon:"🎭",label:"عروض الإخراج",hint:"عروضك كمخرج"},
+  {key:"mappingShows",icon:"✨",label:"أعمال الفيديو مابينج",hint:"أعمالك في المابينج والمؤثرات"}
+];
+function renderNav(){
+  $("#nav").innerHTML=SECTIONS.map(s=>{
+    const n=Array.isArray(data[s.key])?`<span class="count">${data[s.key].length}</span>`:"";
+    return `<button class="nav-btn ${section===s.key?"active":""}" data-nav="${s.key}">
+      <span>${s.icon}</span><span class="lbl">${s.label}</span>${n}</button>`;
+  }).join("");
+}
+function render(){
+  renderNav();
+  const s=SECTIONS.find(x=>x.key===section);
+  $("#pageTitle").textContent=s.icon+" "+s.label;
+  $("#pageHint").textContent=s.hint;
+  const c=$("#content");
+  if(section==="site")c.innerHTML=siteHTML();
+  else if(section==="news"||section==="quotes")c.innerHTML=simpleListHTML(section);
+  else c.innerHTML=showsHTML(section);
+}
+
+/* ---------- بيانات الموقع ---------- */
+function siteHTML(){
+  const hero=data.site.heroImage;
+  return `
+  <div class="panel"><h3>البيانات الأساسية</h3><div class="grid">
+    ${field("الاسم","site.name")}
+    ${field("الاسم بالإنجليزية","site.nameEn",{ltr:true})}
+    ${field("العنوان الرئيسي (صفحة الإخراج)","site.tagline",{full:true})}
+    ${field("النبذة التعريفية (صفحة الإخراج)","site.bio",{area:true,full:true})}
+    ${field("العنوان الرئيسي (صفحة المابينج)","site.taglineMapping",{full:true})}
+    ${field("النبذة (صفحة المابينج)","site.bioMapping",{area:true,full:true})}
+  </div></div>
+  <div class="panel"><h3>التواصل والصورة الشخصية</h3><div class="grid">
+    ${field("يوزر الواتساب (من غير @)","site.whatsappUsername",{ltr:true,help:"طلبات الشغل هتوصلك عليه"})}
+    ${field("رابط الواتساب","site.whatsappUrl",{ltr:true})}
+    <div class="field full"><label>صورتك الشخصية (بتظهر في أول الصفحتين)</label>
+      <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+        ${hero?`<img src="${esc(imgSrc(hero))}" style="width:92px;height:92px;object-fit:cover;border-radius:50%;border:3px solid var(--gold)">`
+              :`<div style="width:92px;height:92px;border-radius:50%;background:#e9dfc6;display:flex;align-items:center;justify-content:center;font-size:36px">👤</div>`}
+        <button class="icon-btn" data-action="upload-hero">📷 ارفع صورة</button>
+        ${hero?`<button class="icon-btn danger" data-action="remove-hero">شيل الصورة</button>`:""}
+      </div>
+    </div>
+  </div></div>
+  <div class="panel"><h3>قسم «قريبًا»</h3><div class="grid">
+    ${field("نص قريبًا (صفحة الإخراج)","site.comingSoon",{area:true,full:true})}
+    ${field("نص قريبًا (صفحة المابينج)","site.comingSoonMapping",{area:true,full:true})}
+  </div></div>`;
+}
+
+/* ---------- الأخبار / قالوا عني ---------- */
+function simpleListHTML(key){
+  const list=data[key];
+  const idx=Math.min(selected[key],Math.max(list.length-1,0));
+  selected[key]=idx;
+  const items=list.map((it,i)=>{
+    const t=key==="news"?(it.title||"خبر من غير عنوان"):(it.text||"اقتباس").slice(0,42)+"…";
+    const s=key==="news"?(it.date||""):(it.source||"").slice(0,40);
+    return `<button class="item ${i===idx?"active":""} ${it.visible===false?"hidden-item":""}" data-select="${key}:${i}">
+      <span class="ph">${key==="news"?"📰":"💬"}</span>
+      <span><span class="t">${esc(t)}</span><br><span class="s">${esc(s)}</span>
+      ${it.visible===false?' <span class="badge">مخفي</span>':""}</span></button>`;
+  }).join("");
+  let editor=`<div class="panel"><div class="empty">لسه مفيش حاجة هنا.<br>دوس «إضافة» عشان تبدأ.</div></div>`;
+  if(list.length){
+    const it=list[idx], p=key+"."+idx;
+    editor=`<div class="panel">
+      <div class="editor-head"><h3>${key==="news"?"تعديل الخبر":"تعديل الاقتباس"}</h3>
+        <button class="icon-btn" data-action="move" data-arg="${key}:${idx}:-1">⬆️ قبل</button>
+        <button class="icon-btn" data-action="move" data-arg="${key}:${idx}:1">⬇️ بعد</button>
+        <button class="icon-btn danger" data-action="delete" data-arg="${key}:${idx}">🗑️ حذف</button>
+      </div>
+      <div class="grid">
+      ${key==="news"?`
+        ${field("عنوان الخبر",p+".title",{full:true})}
+        ${field("التاريخ كما يظهر",p+".date",{ph:"مثال: 17 ديسمبر 2026"})}
+        ${field("اسم المصدر",p+".label",{ph:"مثال: المصري اليوم"})}
+        ${field("نص الخبر",p+".text",{area:true,full:true})}
+        ${field("رابط الخبر (اختياري)",p+".url",{full:true,ltr:true})}
+        <label class="switch"><input type="checkbox" data-bind-check="${p}.visible" ${it.visible!==false?"checked":""}> ظاهر في الموقع</label>
+      `:`
+        ${field("نص الاقتباس",p+".text",{area:true,full:true})}
+        ${field("المصدر",p+".source",{full:true,ph:"مثال: نقد جريدة «مسرحنا» عن عرض…"})}
+      `}
+      </div></div>`;
+  }
+  return `<div class="split">
+    <div class="item-list">${items}
+      <button class="add-btn" data-action="add-simple" data-arg="${key}">➕ إضافة ${key==="news"?"خبر جديد":"اقتباس جديد"}</button>
+    </div><div>${editor}</div></div>`;
+}
+
+/* ---------- العروض ---------- */
+function blankShow(){
+  return {id:"show-"+Date.now().toString(36),visible:true,title:"عرض جديد",year:"",date:"",
+    venue:"",author:"",director:"",description:"",awards:[],videos:[],customFields:[],sources:[],images:[]};
+}
+function showsHTML(key){
+  const list=data[key];
+  const idx=Math.min(selected[key],Math.max(list.length-1,0));
+  selected[key]=idx;
+  const items=list.map((sh,i)=>{
+    const img=sh.images&&sh.images[0]&&sh.images[0].src;
+    return `<button class="item ${i===idx?"active":""} ${sh.visible===false?"hidden-item":""}" data-select="${key}:${i}">
+      ${img?`<img src="${esc(imgSrc(img))}" alt="">`:`<span class="ph">${key==="directingShows"?"🎭":"✨"}</span>`}
+      <span><span class="t">${esc(sh.title||"من غير اسم")}</span><br>
+      <span class="s">${esc(sh.year||sh.date||"")}${sh.venue?" · "+esc(sh.venue):""}</span>
+      ${sh.visible===false?' <span class="badge">مخفي</span>':""}</span></button>`;
+  }).join("");
+  let editor=`<div class="panel"><div class="empty">لسه مفيش عروض هنا.<br>دوس «إضافة عرض» عشان تبدأ.</div></div>`;
+  if(list.length)editor=showEditorHTML(key,idx);
+  return `<div class="split">
+    <div class="item-list">${items}
+      <button class="add-btn" data-action="add-show" data-arg="${key}">➕ إضافة عرض جديد</button>
+    </div><div>${editor}</div></div>`;
+}
+
+function rowsHTML(key,idx,sub,fields,addLabel){
+  const arr=data[key][idx][sub]||[];
+  const rows=arr.map((r,i)=>`<div class="row">
+    ${fields.map(f=>`<input data-bind="${key}.${idx}.${sub}.${i}.${f.k}" value="${esc(r[f.k]||"")}"
+      placeholder="${esc(f.ph)}" ${f.ltr?'dir="ltr" style="text-align:left"':""}>`).join("")}
+    <button class="del" data-action="del-row" data-arg="${key}:${idx}:${sub}:${i}" title="حذف">✕</button>
+  </div>`).join("");
+  return `<div class="rows">${rows||'<span class="help" style="color:var(--muted);font-size:13.5px">لسه مفيش حاجة — ضيف من الزرار اللي تحت.</span>'}</div>
+    <button class="mini-add" data-action="add-row" data-arg="${key}:${idx}:${sub}">➕ ${addLabel}</button>`;
+}
+
+function showEditorHTML(key,idx){
+  const sh=data[key][idx], p=key+"."+idx;
+  const awards=(sh.awards||[]).map((a,i)=>`<div class="row">
+      <input data-bind="${p}.awards.${i}" value="${esc(a)}" placeholder="مثال: أفضل عرض متكامل — مهرجان…">
+      <button class="del" data-action="del-row" data-arg="${key}:${idx}:awards:${i}">✕</button></div>`).join("");
+  const imgs=(sh.images||[]).map((im,i)=>`<div class="img-card">
+      <img src="${esc(imgSrc(im.src))}" alt="">
+      <div class="cap"><input data-bind="${p}.images.${i}.caption" value="${esc(im.caption||"")}" placeholder="تعليق الصورة"></div>
+      <div class="acts">
+        <button data-action="img-move" data-arg="${key}:${idx}:${i}:-1" title="قبل">⬅️</button>
+        <button data-action="img-move" data-arg="${key}:${idx}:${i}:1" title="بعد">➡️</button>
+        <button data-action="del-row" data-arg="${key}:${idx}:images:${i}" style="color:var(--bad)">حذف</button>
+      </div></div>`).join("");
+
+  return `<div class="editor-cols"><div class="panel">
+    <div class="editor-head"><h3>${esc(sh.title||"عرض")}</h3>
+      <label class="switch"><input type="checkbox" data-bind-check="${p}.visible" ${sh.visible!==false?"checked":""}> ظاهر</label>
+      <button class="icon-btn" data-action="move" data-arg="${key}:${idx}:-1">⬆️ قبل</button>
+      <button class="icon-btn" data-action="move" data-arg="${key}:${idx}:1">⬇️ بعد</button>
+      <button class="icon-btn danger" data-action="delete" data-arg="${key}:${idx}">🗑️ حذف العرض</button>
+    </div>
+    <div class="grid">
+      ${field("اسم العرض",p+".title",{full:true})}
+      ${field("السنة",p+".year",{ph:"مثال: 2026"})}
+      ${field("التاريخ كما يظهر",p+".date",{ph:"مثال: ديسمبر 2026"})}
+      ${field("المكان / المسرح",p+".venue")}
+      ${field("المؤلف",p+".author")}
+      ${field("المخرج",p+".director")}
+      ${field("معرّف إنجليزي قصير (للصور)",p+".id",{ltr:true,help:"حروف إنجليزية وشرطات بس، من غير مسافات"})}
+      ${field("وصف العرض",p+".description",{area:true,full:true})}
+    </div>
+
+    <div class="sub-block"><h4>📷 صور العرض</h4>
+      <div class="img-grid">${imgs}
+        <label class="upload-box" data-action="upload-images" data-arg="${key}:${idx}">
+          <span style="font-size:30px">📷</span>ارفع صور
+          <small>أول صورة هي الرئيسية · تقدر تختار كذا صورة</small>
+        </label>
+      </div>
+    </div>
+
+    <div class="sub-block"><h4>🏆 الجوائز والتكريمات</h4>
+      <div class="rows">${awards||'<span style="color:var(--muted);font-size:13.5px">لسه مفيش جوائز مكتوبة.</span>'}</div>
+      <button class="mini-add" data-action="add-row" data-arg="${key}:${idx}:awards">➕ إضافة جائزة</button>
+    </div>
+
+    <div class="sub-block"><h4>🎬 فيديوهات</h4>
+      ${rowsHTML(key,idx,"videos",[{k:"label",ph:"عنوان الفيديو"},{k:"url",ph:"رابط يوتيوب أو فيسبوك",ltr:true}],"إضافة فيديو")}
+    </div>
+
+    <div class="sub-block"><h4>🧩 حقول إضافية من عندك</h4>
+      ${rowsHTML(key,idx,"customFields",[{k:"label",ph:"اسم الحقل (ديكور، إضاءة، دور مصطفى…)"},{k:"value",ph:"القيمة"}],"إضافة حقل")}
+    </div>
+
+    <div class="sub-block"><h4>📰 المصادر والروابط الصحفية</h4>
+      ${rowsHTML(key,idx,"sources",[{k:"label",ph:"اسم المصدر"},{k:"url",ph:"الرابط",ltr:true}],"إضافة مصدر")}
+    </div>
+  </div>
+  <div class="preview-wrap"><div class="preview-label">👁️ معاينة حية — كده هيظهر في الموقع</div>
+    <div id="preview">${previewHTML(sh,key)}</div>
+  </div></div>`;
+}
+
+function previewHTML(sh,key){
+  const img=sh.images&&sh.images[0]&&sh.images[0].src;
+  const meta=[sh.date||sh.year,sh.venue,sh.author?"تأليف: "+sh.author:"",sh.director?"إخراج: "+sh.director:""]
+    .filter(Boolean).join(" · ");
+  const awards=(sh.awards||[]).filter(Boolean).map(a=>`<div class="award">🏆 ${esc(a)}</div>`).join("");
+  const cf=(sh.customFields||[]).filter(f=>f.label||f.value)
+    .map(f=>`<tr><td>${esc(f.label)}</td><td>${esc(f.value)}</td></tr>`).join("");
+  return `<div class="show-card">
+    ${img?`<img class="main" src="${esc(imgSrc(img))}" alt="">`:`<div class="noimg">${key==="directingShows"?"🎭":"✨"}</div>`}
+    <div class="body"><h4>${esc(sh.title||"اسم العرض")}</h4>
+    ${meta?`<div class="meta">${esc(meta)}</div>`:""}
+    ${sh.description?`<p>${esc(sh.description)}</p>`:""}
+    ${awards}${cf?`<table>${cf}</table>`:""}
+    ${sh.visible===false?'<div class="award">🙈 العرض ده مخفي ومش هيظهر للزوار</div>':""}
+    </div></div>`;
+}
+function refreshPreview(){
+  if(section!=="directingShows"&&section!=="mappingShows")return;
+  const el=$("#preview"); if(!el)return;
+  el.innerHTML=previewHTML(data[section][selected[section]],section);
+}
+
+/* ---------- الأحداث ---------- */
+document.addEventListener("input",e=>{
+  const b=e.target.dataset&&e.target.dataset.bind;
+  if(b){ setPath(b,e.target.value); setDirty(true); refreshPreview();
+    if(b.endsWith(".title"))renderNav(); }
+});
+document.addEventListener("change",e=>{
+  const b=e.target.dataset&&e.target.dataset.bindCheck;
+  if(b){ setPath(b,e.target.checked); setDirty(true); render(); }
+});
+
+document.addEventListener("click",e=>{
+  const nav=e.target.closest("[data-nav]");
+  if(nav){ section=nav.dataset.nav; render(); window.scrollTo(0,0); return; }
+  const sel=e.target.closest("[data-select]");
+  if(sel){ const [k,i]=sel.dataset.select.split(":"); selected[k]=+i; render(); return; }
+  const el=e.target.closest("[data-action]");
+  if(!el)return;
+  const action=el.dataset.action, arg=(el.dataset.arg||"").split(":");
+
+  if(action==="add-show"){
+    data[arg[0]].push(blankShow()); selected[arg[0]]=data[arg[0]].length-1;
+    setDirty(true); render();
+  }
+  else if(action==="add-simple"){
+    const k=arg[0];
+    data[k].push(k==="news"?{visible:true,date:"",title:"خبر جديد",text:"",url:"",label:""}
+                           :{text:"",source:""});
+    selected[k]=data[k].length-1; setDirty(true); render();
+  }
+  else if(action==="delete"){
+    const [k,i]=[arg[0],+arg[1]];
+    const name=data[k][i].title||data[k][i].text||"العنصر ده";
+    if(!confirm("متأكد إنك عاوز تحذف «"+String(name).slice(0,50)+"»؟ الحذف هيتنشر لما تدوس حفظ ونشر."))return;
+    data[k].splice(i,1); selected[k]=Math.max(0,i-1); setDirty(true); render();
+  }
+  else if(action==="move"){
+    const [k,i,d]=[arg[0],+arg[1],+arg[2]], j=i+d;
+    if(j<0||j>=data[k].length)return;
+    [data[k][i],data[k][j]]=[data[k][j],data[k][i]];
+    selected[k]=j; setDirty(true); render();
+  }
+  else if(action==="add-row"){
+    const [k,i,sub]=[arg[0],+arg[1],arg[2]];
+    const blank={awards:"",videos:{label:"",url:""},sources:{label:"",url:""},
+                 customFields:{label:"",value:""},images:{src:"",caption:""}}[sub];
+    data[k][i][sub]=data[k][i][sub]||[]; data[k][i][sub].push(blank);
+    setDirty(true); render();
+  }
+  else if(action==="del-row"){
+    const [k,i,sub,j]=[arg[0],+arg[1],arg[2],+arg[3]];
+    data[k][i][sub].splice(j,1); setDirty(true); render();
+  }
+  else if(action==="img-move"){
+    const [k,i,j,d]=[arg[0],+arg[1],+arg[2],+arg[3]], n=j+d, arr=data[k][i].images;
+    if(n<0||n>=arr.length)return;
+    [arr[j],arr[n]]=[arr[n],arr[j]]; setDirty(true); render();
+  }
+  else if(action==="upload-images"){
+    uploadTarget={listKey:arg[0],index:+arg[1]};
+    $("#filePicker").click();
+  }
+  else if(action==="upload-hero"){
+    uploadTarget={hero:true}; $("#filePicker").click();
+  }
+  else if(action==="remove-hero"){
+    data.site.heroImage=""; setDirty(true); render();
+  }
+});
+
+/* رفع الصور: تتحول base64 وتستنى النشر */
+$("#filePicker").addEventListener("change",async e=>{
+  const files=[...e.target.files]; e.target.value="";
+  if(!files.length||!uploadTarget)return;
+  for(const file of files){
+    if(!file.type.startsWith("image/"))continue;
+    if(file.size>8*1024*1024){ toast("الصورة «"+esc(file.name)+"» كبيرة أوي (أكتر من 8 ميجا) — صغّرها الأول"); continue; }
+    const dataUrl=await new Promise(res=>{
+      const r=new FileReader(); r.onload=()=>res(r.result); r.readAsDataURL(file);
+    });
+    const b64=dataUrl.split(",")[1];
+    const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+    let base;
+    if(uploadTarget.hero)base="mostafa-hero";
+    else{
+      const sh=data[uploadTarget.listKey][uploadTarget.index];
+      base=(sh.id||"show").replace(/[^a-z0-9-]/gi,"-").toLowerCase();
+    }
+    const path="assets/images/"+base+"-"+Date.now().toString(36)+"."+ext;
+    pendingImages[path]={b64:b64,url:dataUrl};
+    if(uploadTarget.hero)data.site.heroImage=path;
+    else{
+      const sh=data[uploadTarget.listKey][uploadTarget.index];
+      sh.images=sh.images||[];
+      sh.images.push({src:path,caption:"مشهد من العرض"});
+    }
+  }
+  uploadTarget=null; setDirty(true); render();
+  toast("الصورة اتضافت ✅ دوس «حفظ ونشر» عشان تطلع على الموقع");
+});
+
+/* ---------- الدخول والخروج ---------- */
+async function enter(){
+  await loadData();
+  $("#login").style.display="none";
+  $("#app").style.display="block";
+  setDirty(false); render();
+}
+$("#loginBtn").addEventListener("click",async()=>{
+  const v=$("#tokenInput").value.trim();
+  if(!v){ toast("الصق المفتاح الأول"); return; }
+  token=v; demo=false;
+  const btn=$("#loginBtn"); btn.disabled=true; btn.textContent="جاري التحقق…";
+  try{
+    await enter();
+    localStorage.setItem(TOKEN_KEY,token);
+    toast("أهلًا بيك 👋 اللوحة جاهزة");
+  }catch(e){
+    token="";
+    toast("المفتاح ما اشتغلش ("+esc(e.message)+") — اتأكد إنه منسوخ كامل وصلاحيته Contents: Read and write على مستودع Mostafa-fagl-site",9000);
+  }finally{ btn.disabled=false; btn.textContent="دخول اللوحة"; }
+});
+$("#demoBtn").addEventListener("click",async()=>{
+  demo=true;
+  try{ await enter(); toast("وضع المعاينة: عدّل وشوف الشكل، والنشر محتاج المفتاح"); }
+  catch(e){ toast("مش قادر أقرأ المحتوى: "+esc(e.message)); }
+});
+$("#logoutBtn").addEventListener("click",()=>{
+  if(dirty&&!confirm("فيه تعديلات لسه ما اتنشرتش، هتضيع لو خرجت. متأكد؟"))return;
+  localStorage.removeItem(TOKEN_KEY); location.reload();
+});
+$("#publishBtn").addEventListener("click",publish);
+window.addEventListener("beforeunload",e=>{ if(dirty){ e.preventDefault(); e.returnValue=""; } });
+
+/* دخول تلقائي لو المفتاح محفوظ */
+if(token){
+  enter().catch(()=>{
+    localStorage.removeItem(TOKEN_KEY); token="";
+    toast("المفتاح المحفوظ ما بقاش شغال — اعمل مفتاح جديد والصقه هنا",8000);
+  });
+}
+</script>
+</body>
+</html>
