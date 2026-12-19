@@ -206,7 +206,7 @@ body>footer a{color:var(--accent)}
 .hero .btn.wa{background:#1faa55}
 .hero .counter{background:rgba(10,5,25,.55);backdrop-filter:blur(6px)}
 .theme-mapping .hero .counter{background:rgba(3,8,25,.55)}
-@media (max-width:640px){.hero{min-height:86svh;padding:8vh 6vw 10vh}.theme-directing .hero{padding-inline:11vw}.hero-caption{inset-inline-start:calc(6vw + 10px);bottom:12px;font-size:.78rem}}
+@media (max-width:640px){.hero{min-height:86svh;padding:8vh 6vw 10vh}.theme-directing .hero{padding-inline:11vw}.hero-caption{top:12px;right:12px;bottom:auto;font-size:.78rem}}
 @media (prefers-reduced-motion:reduce){.hero-bg img{transition:none;transform:none}.hero-caption{transition:none}}
 
 .videos video{width:100%;border-radius:12px;background:#000}
