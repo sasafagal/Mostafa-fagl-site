@@ -13,6 +13,17 @@
     return /^(https?:\/\/|assets\/|data\/|#|\/)/.test(u) ? u : "";
   };
 
+  /* نص بديل وصفي للصور: تعليق الصورة + اسم العرض + سياق الصفحة */
+  function imgAlt(caption, title) {
+    var base = String(caption || "").trim();
+    var ctx = page === "mapping" ? "فيديو مابينج مصطفى فجل" : "من إخراج مصطفى فجل";
+    var parts = [];
+    if (base) parts.push(base);
+    if (title && base.indexOf(title) < 0) parts.push("عرض «" + title + "»");
+    parts.push(ctx);
+    return parts.join(" — ");
+  }
+
   /* ---------- معرض الصور ---------- */
   var lb = document.getElementById("lightbox");
   var lbImg = lb.querySelector("img"), lbCap = lb.querySelector("figcaption"),
@@ -20,7 +31,7 @@
   var gallery = [], gi = 0;
   function showLb() {
     var it = gallery[gi];
-    lbImg.src = it.src; lbImg.alt = it.caption || "";
+    lbImg.src = it.src; lbImg.alt = imgAlt(it.caption, it.title);
     lbCap.textContent = it.caption || "";
     lbCount.textContent = (gi + 1) + " / " + gallery.length;
   }
@@ -66,7 +77,7 @@
     var imgs = images.map(function (im, i) {
       var el = document.createElement("img");
       el.className = "slide-img" + (i === 0 ? " active" : "");
-      el.alt = im.caption || title || "";
+      el.alt = imgAlt(im.caption, title);
       el.loading = "lazy"; el.decoding = "async";
       if (i === 0) { el.src = safeUrl(im.src); loaded[0] = true; }
       mediaEl.appendChild(el);
@@ -220,7 +231,7 @@
   function showCard(s) {
     var images = (s.images || []).filter(function (i) { return i && safeUrl(i.src); });
     var media = images.length === 1
-      ? '<img src="' + esc(safeUrl(images[0].src)) + '" alt="' + esc(images[0].caption || s.title) + '" loading="lazy">'
+      ? '<img src="' + esc(safeUrl(images[0].src)) + '" alt="' + esc(imgAlt(images[0].caption, s.title)) + '" loading="lazy">'
       : images.length ? ""
       : '<div class="placeholder">' + (page === "mapping" ? "◈" : "🎭") + "<small>" + esc(s.title) + "</small></div>";
     var meta = [];
@@ -251,7 +262,7 @@
       '<div class="card-links">' + galleryBtn + sources + "</div></div>";
     if (images.length) {
       var slide = setupSlideshow(card.querySelector(".card-media"), images, s.title);
-      var open = function () { openGallery(images.map(function (i) { return { src: safeUrl(i.src), caption: i.caption || s.title }; }), slide.current()); };
+      var open = function () { openGallery(images.map(function (i) { return { src: safeUrl(i.src), caption: i.caption || s.title, title: s.title }; }), slide.current()); };
       card.querySelector(".gallery-btn").onclick = open;
       card.querySelector(".card-media").style.cursor = "zoom-in";
       card.querySelector(".card-media").onclick = open;
