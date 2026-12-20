@@ -225,3 +225,8 @@ body>footer a{color:var(--accent)}
   .hero-bg img{object-fit:contain;object-position:center top}
   .hero-caption{top:14px;right:14px}
 }
+
+.video-wrap{position:relative}
+.video-wrap video{display:block;width:100%}
+.video-play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:1.5rem;cursor:pointer}
+.video-loading{position:absolute;inset:auto 0 12px;text-align:center;color:#fff;font-size:.85rem;text-shadow:0 1px 4px #000}

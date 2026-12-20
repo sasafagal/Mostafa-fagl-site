@@ -64,10 +64,31 @@
     if (m) return '<iframe src="https://www.youtube-nocookie.com/embed/' + m[1] + '" allowfullscreen loading="lazy" title="فيديو"></iframe>';
     m = url.match(/vimeo\.com\/(\d+)/);
     if (m) return '<iframe src="https://player.vimeo.com/video/' + m[1] + '" allowfullscreen loading="lazy" title="فيديو"></iframe>';
-    if (/\.mp4($|\?)/i.test(url)) return '<video controls preload="metadata" playsinline src="' + esc(url) + '"></video>';
+    if (/\.mp4($|\?)/i.test(url)) return '<div class="video-wrap"><video controls preload="none" playsinline data-src="' + esc(url) + '"></video><button type="button" class="video-play" aria-label="تشغيل الفيديو">▶</button><span class="video-loading" hidden>جاري تحميل الفيديو…</span></div>';
     return '<a class="chip" href="' + esc(url) + '" target="_blank" rel="noopener">▶ شاهد الفيديو</a>';
   }
 
+  /* تحميل الفيديو كـ blob عند أول تشغيل عشان التقديم والتأخير يشتغلوا
+     (السيرفر بيتجاهل Range) من غير تحميل كل الفيديوهات مع فتح الصفحة */
+  function setupSeekableVideos(root) {
+    root.querySelectorAll(".video-wrap").forEach(function (wrap) {
+      var v = wrap.querySelector("video"), btn = wrap.querySelector(".video-play"), load = wrap.querySelector(".video-loading");
+      var started = false;
+      function start() {
+        if (started) return; started = true;
+        btn.hidden = true; load.hidden = false;
+        fetch(v.dataset.src).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
+          .then(function (blob) {
+            v.src = URL.createObjectURL(blob);
+            v.addEventListener("canplay", function () { load.hidden = true; }, { once: true });
+            return v.play();
+          })
+          .catch(function () { load.hidden = true; v.src = v.dataset.src; v.play(); });
+      }
+      btn.addEventListener("click", start);
+      v.addEventListener("play", function () { if (!v.src) { v.pause(); start(); } });
+    });
+  }
 
   /* ---------- سلايد صور الكارت ---------- */
   var slideSeq = 0;
@@ -279,6 +300,7 @@
       card.querySelector(".card-media").style.cursor = "zoom-in";
       card.querySelector(".card-media").onclick = open;
     }
+    setupSeekableVideos(card);
     return card;
   }
 
