@@ -649,6 +649,19 @@
    ],
    "images": [
     {
+     "src": "assets/images/al-khurouj-2.jpg",
+     "caption": "لقطة من الفيديو مابينج: عالم السيرك الأحمر",
+     "hero": true
+    },
+    {
+     "src": "assets/images/al-khurouj-3.jpg",
+     "caption": "لقطة من الفيديو مابينج: العالم الأزرق الموجي"
+    },
+    {
+     "src": "assets/images/al-khurouj-4.jpg",
+     "caption": "لقطة من الفيديو مابينج: العالم الحجري"
+    },
+    {
      "src": "assets/images/al-khurouj-1.jpg",
      "caption": "مشهد من العرض"
     }
