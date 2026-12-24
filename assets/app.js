@@ -158,7 +158,7 @@
   function setupHeroSlideshow(shows) {
     var box = document.getElementById("heroBg");
     if (!box) return;
-    // توزيع الصور بالتناوب بين العروض حتى تظهر كل العروض، بحد أقصى 10 صور
+    // توزيع الصور بالتناوب بين العروض حتى تظهر كل العروض، بحد أقصى 12 صورة
     // لو العرض فيه صور معلّمة hero (واضحة وكبيرة) نستخدمها هي بس في الهيدر،
     // عشان الصور الصغيرة ما تتكبرش على عرض الشاشة وتفقد ملامحها
     var anyMarked = shows.some(function (sh) {
@@ -171,11 +171,11 @@
       return anyMarked ? all.filter(function (i) { return i.hero; }) : all;
     });
     var slides = [], seen = {};
-    for (var round = 0; slides.length < 10; round++) {
+    for (var round = 0; slides.length < 12; round++) {
       var added = false;
       shows.forEach(function (sh, si) {
         var im = pools[si][round];
-        if (im && slides.length < 10 && !seen[im.src]) {
+        if (im && slides.length < 12 && !seen[im.src]) {
           seen[im.src] = true; added = true;
           slides.push({ src: safeUrl(im.src), title: sh.title });
         }

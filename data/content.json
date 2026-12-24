@@ -655,11 +655,13 @@
     },
     {
      "src": "assets/images/al-khurouj-3.jpg",
-     "caption": "لقطة من الفيديو مابينج: العالم الأزرق الموجي"
+     "caption": "لقطة من الفيديو مابينج: العالم الأزرق الموجي",
+     "hero": true
     },
     {
      "src": "assets/images/al-khurouj-4.jpg",
-     "caption": "لقطة من الفيديو مابينج: العالم الحجري"
+     "caption": "لقطة من الفيديو مابينج: العالم الحجري",
+     "hero": true
     },
     {
      "src": "assets/images/al-khurouj-1.jpg",
