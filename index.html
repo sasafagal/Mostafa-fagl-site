@@ -184,9 +184,11 @@
 }
 </script>
 <!-- /SEO -->
-<link rel="stylesheet" href="assets/style.css?v=21">
+<link rel="stylesheet" href="assets/style.css?v=32">
 </head>
 <body class="theme-mapping" data-page="mapping">
+<a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
+<div class="scroll-beam" aria-hidden="true"><i id="scrollBeam"></i></div>
 <canvas id="projection" aria-hidden="true"></canvas>
 <div class="map-intro" aria-hidden="true"><div class="map-intro-grid"></div><div class="map-intro-beam"></div><div class="map-intro-name">مصطفى فجل</div></div>
 <header class="nav">
@@ -199,13 +201,15 @@
     <a class="switch" href="directing.html">صفحة الإخراج ←</a>
   </nav>
 </header>
-<main>
+<main id="main" tabindex="-1">
   <section class="hero">
     <div class="hero-bg" id="heroBg" aria-hidden="true"></div>
+    <div class="hero-ghost" aria-hidden="true">مابينج</div>
+    <div class="hero-frame" aria-hidden="true"></div>
+    <div class="hero-side" aria-hidden="true">VIDEO MAPPING — PROJECTION</div>
+    <div class="hero-toprow"><span class="hero-show" id="heroShowName"></span><p class="tagline" id="heroTagline">مصمم فيديو مابينج ومؤثرات بصرية</p></div>
     <img id="heroImage" class="hero-image" alt="مصطفى فجل" hidden>
-    <p class="kicker">◈ إسقاط ضوئي · مؤثرات بصرية · سينوغرافيا رقمية</p>
     <h1 id="heroName">مصطفى فجل</h1>
-    <p class="tagline" id="heroTagline">مصمم فيديو مابينج ومؤثرات بصرية</p>
     <p class="bio" id="heroBio"></p>
     <div class="hero-actions">
       <a class="btn primary" href="#shows">شاهد الأعمال</a>
@@ -214,25 +218,27 @@
       <a class="btn wa" id="heroWhats" href="https://wa.me/mfagal" target="_blank" rel="noopener">احجز عبر واتساب @mfagal</a>
     </div>
     <div class="counters" id="counters"></div>
+    <a class="scroll-cue" href="#shows"><span>مرّر للأعمال</span><i aria-hidden="true"></i></a>
   </section>
-  <section id="news" class="section">
-    <h2>آخر الأخبار</h2>
+  <div class="marquee" aria-hidden="true"><div class="marquee-track"><span>فيديو مابينج ✦ مؤثرات بصرية ✦ إسقاط ضوئي ✦ سينوغرافيا رقمية ✦ </span><span>فيديو مابينج ✦ مؤثرات بصرية ✦ إسقاط ضوئي ✦ سينوغرافيا رقمية ✦ </span></div></div>
+  <section id="news" class="section section-news">
+    <div class="section-head"><span class="ghost-num" aria-hidden="true">01</span><h2>آخر الأخبار</h2><span class="beam-line" aria-hidden="true"></span></div>
     <div class="grid" id="newsGrid"></div>
   </section>
-  <section id="shows" class="section">
-    <h2>أعمال الفيديو مابينج</h2>
+  <section id="shows" class="section section-shows">
+    <div class="section-head"><span class="ghost-num" aria-hidden="true">02</span><h2>أعمال الفيديو مابينج</h2><span class="beam-line" aria-hidden="true"></span></div>
     <div class="grid" id="showsGrid"><p class="loading">جاري تحميل الأعمال…</p></div>
   </section>
-  <section id="quotes" class="section">
-    <h2>قالوا عني</h2>
+  <section id="quotes" class="section section-quotes">
+    <div class="section-head"><span class="ghost-num" aria-hidden="true">03</span><h2>قالوا عني</h2><span class="beam-line" aria-hidden="true"></span></div>
     <div class="grid" id="quotesGrid"></div>
   </section>
   <section class="section soon">
-    <h2>قريبًا</h2>
+    <div class="section-head"><span class="ghost-num" aria-hidden="true">04</span><h2>قريبًا</h2><span class="beam-line" aria-hidden="true"></span></div>
     <p id="comingSoon"></p>
   </section>
   <section id="contact" class="section contact">
-    <h2>اطلب مشروعك</h2>
+    <div class="stage-door"><div class="section-head"><span class="ghost-num" aria-hidden="true">05</span><h2>اطلب مشروعك</h2><span class="beam-line" aria-hidden="true"></span></div>
     <p>عندك عرض مسرحي وعاوز تحجز تصميم فيديو مابينج ومؤثرات بصرية؟ املأ نموذج الطلب ودوس «إرسال الطلب على واتساب» لتفتح محادثة مع مصطفى فجل <a id="contactWhats" href="https://wa.me/mfagal" target="_blank" rel="noopener">@mfagal</a> وطلبك مكتوب جاهز.</p>
     <form id="briefForm">
       <label>الاسم<input name="name" required placeholder="اسمك"></label>
@@ -247,20 +253,24 @@
       </div>
       <p class="status wide" id="formStatus" role="status"></p>
     </form>
+    </div>
   </section>
 </main>
 <footer>
+  <div class="marquee marquee-footer" aria-hidden="true"><div class="marquee-track"><span>مصطفى فجل ✦ فيديو مابينج ✦ مؤثرات بصرية ✦ </span><span>مصطفى فجل ✦ فيديو مابينج ✦ مؤثرات بصرية ✦ </span></div></div>
+  <p class="footer-giant" aria-hidden="true">مصطفى فجل</p>
   <p>مصطفى فجل — فيديو مابينج ومؤثرات بصرية</p>
   <a href="directing.html">صفحة الإخراج ←</a>
 </footer>
+<button type="button" class="back-top" id="backTop" aria-label="العودة إلى أعلى الصفحة" hidden>↑</button>
 <div class="lightbox" id="lightbox" hidden>
   <button class="lb-close" aria-label="إغلاق">✕</button>
   <button class="lb-prev" aria-label="السابق">‹</button>
   <figure><img alt=""><figcaption></figcaption></figure>
   <button class="lb-next" aria-label="التالي">›</button>
-  <p class="lb-count"></p>
+  <p class="lb-count" aria-live="polite"></p>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<script src="assets/app.js?v=22"></script>
+<script src="assets/app.js?v=31"></script>
 </body>
 </html>

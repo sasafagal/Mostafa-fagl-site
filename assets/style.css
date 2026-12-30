@@ -230,3 +230,598 @@ body>footer a{color:var(--accent)}
 .video-wrap video{display:block;width:100%}
 .video-play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:1.5rem;cursor:pointer}
 .video-loading{position:absolute;inset:auto 0 12px;text-align:center;color:#fff;font-size:.85rem;text-shadow:0 1px 4px #000}
+
+/* ============================================================
+   طبقة تطوير الواجهة v2 (2026-12-30) — توكنز وحركة أصلية خفيفة
+   منهجية: design-system (توكنز دلالية) + frontend-design (هوية
+   الستارة/شعاع البروجكتور) + genjutsu-css-native/motion (حركة
+   transform/opacity فقط، reduced-motion) + ui-ux-pro-max (لمس/وصولية)
+   بدون أي مكتبة خارجية جديدة.
+   ============================================================ */
+:root{
+  /* مسافات — إيقاع 4/8 */
+  --space-1:.25rem;--space-2:.5rem;--space-3:.75rem;--space-4:1rem;
+  --space-5:1.5rem;--space-6:2rem;--space-7:3rem;--space-8:4.5rem;
+  /* مقياس خطوط */
+  --text-sm:.9rem;--text-base:1rem;--text-lg:1.125rem;--text-xl:1.45rem;
+  --text-display:clamp(2.6rem,8vw,4.6rem);--text-h2:clamp(1.7rem,4vw,2.4rem);
+  /* أنصاف أقطار وظلال وحركة */
+  --radius-sm:12px;--radius-md:18px;--radius-pill:999px;
+  --shadow-card:0 10px 28px rgba(0,0,0,.28);
+  --shadow-lift:0 16px 38px rgba(0,0,0,.38);
+  --ease-out:cubic-bezier(.2,.8,.2,1);
+  --dur-fast:.18s;--dur-med:.35s;--dur-slow:.6s;
+  --touch-min:44px;
+  --font-ar:"IBM Plex Sans Arabic","Noto Kufi Arabic","Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;
+}
+body{
+  /* توكنز دلالية فوق ألوان كل ثيم (مابينج/إخراج) */
+  --color-bg:var(--bg);--color-surface:var(--card);--color-line:var(--line);
+  --color-accent:var(--accent);--color-accent-2:var(--accent2);
+  --color-text:var(--text);--color-muted:var(--muted);
+  --focus-ring:0 0 0 3px color-mix(in srgb,var(--color-accent) 55%,transparent);
+  font-family:var(--font-ar);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+html{scroll-behavior:smooth}
+::selection{background:var(--color-accent);color:#0b1020}
+h1,h2,h3{text-wrap:balance}
+p,figcaption{text-wrap:pretty}
+.section{scroll-margin-top:84px}
+main:focus{outline:none}
+
+/* تركيز واضح بلوحة المفاتيح في كل العناصر التفاعلية */
+a:focus-visible,button:focus-visible,input:focus-visible,
+select:focus-visible,textarea:focus-visible{
+  outline:3px solid var(--color-accent);outline-offset:3px;border-radius:6px}
+
+/* أهداف لمس لا تقل عن 44px */
+.nav nav a,.brand{display:inline-flex;align-items:center;min-height:var(--touch-min)}
+.switch{display:inline-flex;align-items:center;min-height:var(--touch-min)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px}
+.chip{display:inline-flex;align-items:center;min-height:var(--touch-min);padding-inline:1rem}
+.lightbox button{width:48px;height:48px}
+
+/* رابط تخطي للمحتوى */
+.skip-link{position:fixed;top:-100px;inset-inline-start:16px;z-index:80;
+  background:var(--color-accent);color:#0b1020;font-weight:700;
+  padding:.7rem 1.2rem;border-radius:0 0 var(--radius-sm) var(--radius-sm);
+  text-decoration:none;transition:top var(--dur-fast) var(--ease-out)}
+.skip-link:focus{top:0}
+
+/* شعاع تقدّم القراءة — ضوء بروجكتور أعلى الصفحة (يبدأ من اليمين RTL) */
+.scroll-beam{position:fixed;top:0;inset-inline:0;height:3px;z-index:45;pointer-events:none}
+.scroll-beam i{display:block;height:100%;transform:scaleX(0);transform-origin:right;
+  background:linear-gradient(90deg,var(--color-accent-2),var(--color-accent));
+  box-shadow:0 0 12px var(--color-accent);will-change:transform}
+
+/* زر العودة للأعلى */
+.back-top{position:fixed;bottom:20px;inset-inline-end:20px;z-index:40;
+  width:52px;height:52px;border-radius:50%;border:1px solid var(--color-line);
+  background:rgba(8,10,24,.72);color:var(--color-accent);font-size:1.35rem;
+  cursor:pointer;backdrop-filter:blur(8px);box-shadow:var(--shadow-card);
+  opacity:0;transform:translateY(14px);pointer-events:none;
+  transition:opacity var(--dur-med) var(--ease-out),transform var(--dur-med) var(--ease-out)}
+.back-top.show{opacity:1;transform:none;pointer-events:auto}
+.back-top:hover{border-color:var(--color-accent)}
+
+/* تمييز القسم الحالي في التنقّل */
+.nav nav a{position:relative;padding-inline:.15rem}
+.nav nav a::after{content:"";position:absolute;inset-inline:0;bottom:4px;height:2px;
+  background:linear-gradient(90deg,transparent,var(--color-accent),transparent);
+  transform:scaleX(0);transition:transform var(--dur-med) var(--ease-out)}
+.nav nav a.active{color:var(--color-accent)}
+.nav nav a.active::after{transform:scaleX(1)}
+
+/* دخول متدرّج للكروت (stagger) — التأخير يُحسب في JS لكل شبكة */
+.reveal{transition-delay:var(--reveal-delay,0ms)}
+.reveal.in{transition-delay:var(--reveal-delay,0ms)}
+
+/* خط شعاع عنوان القسم يمتد عند الظهور */
+.section h2.reveal::after{transform:scaleX(0);transition:transform .7s var(--ease-out) .15s}
+.section h2.reveal.in::after{transform:scaleX(1)}
+
+/* صورة الكارت: زوم هادئ + تدرّج سفلي يبرز النقاط */
+.card-media::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(180deg,transparent 62%,rgba(0,0,0,.38))}
+.card-media img{transition:transform .6s var(--ease-out),opacity .8s ease}
+@media (hover:hover){
+  .card:hover .card-media img{transform:scale(1.05)}
+  .card:hover{box-shadow:var(--shadow-lift)}
+}
+
+/* عدّادات بأرقام ثابتة العرض أثناء العدّ */
+.counter b{font-variant-numeric:tabular-nums}
+
+/* بارالاكس هادئ لخلفية الهيدر (ديسكتوب فقط؛ JS يحرّك transform) */
+@media (min-width:769px){
+  .hero-bg{inset:-7% 0;will-change:transform}
+}
+
+/* نموذج الطلب: حقول أكبر وحالات تركيز واضحة */
+.contact label{font-weight:600;color:var(--color-text);gap:var(--space-2)}
+.contact input,.contact select,.contact textarea{
+  min-height:52px;padding:.8rem 1rem;font-size:var(--text-base);
+  border-radius:var(--radius-sm);
+  transition:border-color var(--dur-fast),box-shadow var(--dur-fast)}
+.contact textarea{min-height:120px;resize:vertical}
+.contact input::placeholder,.contact textarea::placeholder{color:var(--color-muted);opacity:.75}
+.contact input:focus,.contact select:focus,.contact textarea:focus{
+  outline:none;border-color:var(--color-accent);box-shadow:var(--focus-ring)}
+
+/* لايت‌بوكس: تعليق وعدّاد على شكل شارة */
+.lightbox{backdrop-filter:blur(6px)}
+.lightbox img{box-shadow:0 24px 70px rgba(0,0,0,.6)}
+.lightbox figcaption{display:inline-block;margin-top:var(--space-3);
+  padding:.3rem 1.1rem;border:1px solid rgba(255,255,255,.28);border-radius:var(--radius-pill);
+  background:rgba(0,0,0,.5);font-size:var(--text-base)}
+.lightbox figcaption:empty{display:none}
+.lb-count{bottom:18px}
+.lightbox .lb-count{inset-inline:auto;left:50%;transform:translateX(-50%);
+  padding:.15rem 1rem;border-radius:var(--radius-pill);background:rgba(0,0,0,.5);
+  border:1px solid rgba(255,255,255,.22);color:#fff;font-variant-numeric:tabular-nums}
+.lightbox button{transition:background var(--dur-fast),transform var(--dur-fast)}
+.lightbox button:hover{background:rgba(255,255,255,.22);transform:scale(1.06)}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .reveal,.section h2.reveal::after{transition:none}
+  .card-media img,.back-top,.nav nav a::after,.skip-link{transition:none}
+  .card:hover .card-media img{transform:none}
+}
+
+/* ============================================================
+   v3 — إعادة تشكيل بصرية جريئة (2026-12-30)
+   «عايز تغيير شكلي أقوى من كده»: هيرو مسرحي كامل الشاشة، اسم
+   عملاق مرسّى أسفل الصورة، شريط ماركي، عناوين أقسام بأرقام
+   شبحية وخط شعاع، كروت أعمال تحريرية كبيرة، اقتباسات تحت
+   كشاف، وتواصل كباب مسرح. حركة transform/opacity فقط،
+   بدون مكتبات أو خطوط خارجية.
+   ============================================================ */
+html,body{overflow-x:clip}
+.theme-mapping{--bg:#02040c;background:linear-gradient(180deg,#050a1c,#02040c 55%) fixed,#02040c}
+.theme-directing{--bg:#0d0518;background:linear-gradient(180deg,#1c0b36,#0d0518 55%) fixed,#0d0518}
+#projection{opacity:.16}
+
+/* ---- تنقّل أكبر وأوضح ---- */
+.nav{padding:.7rem 4vw;background:rgba(4,4,14,.78);border-bottom:2px solid var(--accent);
+  box-shadow:0 10px 34px rgba(0,0,0,.5)}
+.theme-directing .nav{background:rgba(14,5,28,.82)}
+.brand{font-size:1.55rem;font-weight:900;letter-spacing:0}
+.brand span{font-size:.68rem}
+.nav nav{gap:.4rem}
+.nav nav a{padding-inline:.7rem;font-weight:700;border-radius:4px}
+.nav nav a:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.switch{border-radius:4px;border-width:2px;font-weight:800;padding-inline:1rem}
+a.switch{background:var(--accent);color:#12071f!important}
+.theme-mapping a.switch{color:#02141c!important}
+button.switch{background:transparent;color:var(--accent)!important}
+
+/* ---- الستارة: أضخم وأغنى (إخراج) ---- */
+.curtain{width:84px;max-width:84px;opacity:1;z-index:3;
+  background:repeating-linear-gradient(90deg,#2a0518 0 9px,#7d1445 9px 20px,#a11c57 20px 27px,#4a0d2e 27px 38px);
+  animation:curtainOpenV3 2.4s cubic-bezier(.7,0,.2,1) both}
+.curtain-r{border-left:4px solid var(--accent);box-shadow:inset -22px 0 34px rgba(0,0,0,.6),-12px 0 34px rgba(0,0,0,.55)}
+.curtain-l{border-right:4px solid var(--accent);box-shadow:inset 22px 0 34px rgba(0,0,0,.6),12px 0 34px rgba(0,0,0,.55)}
+@keyframes curtainOpenV3{from{width:50vw;max-width:50vw}to{width:84px;max-width:84px}}
+.spot{display:block;width:40vw;height:100vh;opacity:.85;
+  background:linear-gradient(rgba(255,214,110,.26),rgba(255,190,70,.07) 55%,transparent 82%)}
+
+/* ---- دخلة المابينج: اسم أضخم ومسحة أوسع ---- */
+.theme-mapping .map-intro-name{font-size:clamp(3.6rem,14vw,7.4rem);font-weight:900}
+.theme-mapping .map-intro-beam{width:34vw;min-width:150px}
+
+/* ---- الهيرو: مسرح كامل، محتوى مرسّى أسفل يمين (بداية RTL) ---- */
+.hero{min-height:calc(100svh - 66px);align-items:flex-start;justify-content:flex-end;
+  text-align:right;padding:16vh 6vw 3.2rem;border-bottom:0}
+.theme-directing .hero{padding-inline:max(6vw,118px)}
+.hero-bg img{filter:saturate(1.18) contrast(1.08)}
+.theme-directing .hero-bg img{filter:saturate(1.16) contrast(1.08) brightness(.96)}
+.theme-mapping .hero-bg::after{background:
+  linear-gradient(to left,rgba(2,4,12,.92),rgba(2,4,12,.45) 46%,transparent 72%),
+  linear-gradient(180deg,rgba(2,4,12,.28),transparent 34%,rgba(2,4,12,.55) 72%,#02040c 99%)}
+.theme-directing .hero-bg::after{background:
+  linear-gradient(to left,rgba(13,5,24,.90),rgba(13,5,24,.42) 48%,transparent 74%),
+  linear-gradient(180deg,rgba(13,5,24,.34),transparent 32%,rgba(13,5,24,.52) 72%,#0d0518 99%)}
+.hero-beam{position:absolute;z-index:1;top:-12%;inset-inline-end:16%;width:48vw;max-width:640px;height:125%;
+  pointer-events:none;mix-blend-mode:screen;transform-origin:50% 0;
+  clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 34%,transparent),color-mix(in srgb,var(--accent) 10%,transparent) 55%,transparent 88%);
+  animation:beamSweep 7s ease-in-out infinite alternate}
+@keyframes beamSweep{from{transform:rotate(-13deg)}to{transform:rotate(11deg)}}
+.stage-valance{position:absolute;z-index:2;top:0;inset-inline:0;height:56px;pointer-events:none;
+  background:repeating-linear-gradient(90deg,#2a0518 0 12px,#8a1748 12px 26px,#5c0f33 26px 38px);
+  border-bottom:4px solid var(--accent);border-radius:0 0 50% 50%/0 0 30px 30px;
+  box-shadow:0 18px 38px rgba(0,0,0,.6)}
+.hero-ghost{position:absolute;z-index:1;top:6%;inset-inline-end:-1%;pointer-events:none;
+  font-size:clamp(6rem,19vw,17rem);font-weight:900;line-height:1;white-space:nowrap;
+  color:transparent;-webkit-text-stroke:2px color-mix(in srgb,var(--accent) 42%,transparent);opacity:.5}
+.hero-frame{position:absolute;z-index:2;inset:16px;pointer-events:none;
+  border:1px solid color-mix(in srgb,var(--accent) 40%,transparent)}
+.hero-side{position:absolute;z-index:2;top:50%;inset-inline-end:30px;transform:translateY(-50%);
+  writing-mode:vertical-rl;letter-spacing:.38em;font-size:.68rem;font-weight:700;
+  color:var(--accent2);pointer-events:none;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+.hero-caption{top:30px;right:auto;inset-inline-start:30px;border-radius:4px;border:1px solid var(--accent);
+  background:rgba(0,0,0,.62);font-weight:800;padding:.3rem 1rem}
+.hero-caption::before{content:"● ";color:var(--accent2)}
+.hero-image{width:min(150px,38vw);margin:0 0 1rem;border-radius:999px 999px 8px 8px;border-width:4px}
+.hero .kicker{display:inline-block;margin:0 0 .4rem;padding:.28rem 1rem;border:2px solid var(--accent2);
+  border-radius:4px;background:rgba(0,0,0,.5);color:#fff;font-weight:800;font-size:.95rem}
+.hero h1{font-size:clamp(4.2rem,15vw,7.8rem);font-weight:900;line-height:1.14;margin:.05em 0 .12em;
+  background:linear-gradient(90deg,var(--accent) 8%,#fff 52%,var(--accent2) 96%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 10px 34px rgba(0,0,0,.75))}
+.hero .tagline{display:inline-block;margin:.1em 0 .7em;padding:.18em .8em;background:var(--accent);
+  color:#150826;font-weight:900;font-size:clamp(1.25rem,3.4vw,2.05rem);line-height:1.45;
+  transform:rotate(-1deg);box-shadow:8px 8px 0 color-mix(in srgb,var(--accent2) 75%,transparent);text-shadow:none}
+.theme-mapping .hero .tagline{color:#02141c}
+.hero .bio{max-width:640px;margin:0;padding:1rem 1.2rem;text-align:right;font-size:1.06rem;
+  background:rgba(3,4,14,.62);backdrop-filter:blur(8px);
+  border-inline-start:5px solid var(--accent2);border-radius:0 6px 6px 0}
+.hero-actions{justify-content:flex-start;margin-top:1.5rem}
+.btn{border-radius:4px;border-width:2px;padding:.85rem 1.7rem;font-weight:800;font-size:1.02rem;min-height:54px}
+.btn.primary{box-shadow:0 0 0 2px rgba(0,0,0,.35),0 12px 34px color-mix(in srgb,var(--accent) 45%,transparent)}
+.btn.wa{box-shadow:0 12px 30px rgba(31,170,85,.4)}
+.counters{width:min(760px,100%);gap:0;margin-top:2rem;border-block:3px solid var(--accent);
+  background:rgba(2,3,10,.66);backdrop-filter:blur(8px)}
+.counter{flex:1;border:0;border-radius:0;background:transparent;padding:.9rem 1.2rem;text-align:right}
+.counter+.counter{border-inline-start:1px solid var(--line)}
+.counter b{font-size:clamp(2.2rem,6vw,3.2rem);line-height:1.15}
+.counter span{font-weight:700;color:var(--text)}
+.scroll-cue{position:absolute;z-index:3;bottom:22px;inset-inline-end:42px;display:flex;flex-direction:column;
+  align-items:center;gap:.5rem;color:var(--accent);text-decoration:none;font-weight:800;font-size:.85rem;
+  min-height:44px;text-shadow:0 2px 10px rgba(0,0,0,.9)}
+.scroll-cue i{width:3px;height:46px;background:linear-gradient(180deg,var(--accent),transparent);
+  transform-origin:top;animation:cueDrop 1.8s ease-in-out infinite}
+@keyframes cueDrop{0%,100%{transform:scaleY(.45);opacity:.5}50%{transform:scaleY(1);opacity:1}}
+
+/* ---- شريط ماركي ---- */
+.marquee{position:relative;z-index:5;direction:ltr;overflow:hidden;background:var(--accent);color:#150826;
+  transform:rotate(-1.1deg) scale(1.03);margin:-16px 0 0;border-block:3px solid #0a0616;
+  box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.theme-mapping .marquee{color:#02141c}
+.marquee-track{display:flex;width:max-content;animation:marqueeMove 22s linear infinite}
+.marquee-track span{white-space:nowrap;font-size:clamp(1.25rem,3.4vw,1.9rem);font-weight:900;
+  line-height:1.5;padding:.35rem 0;direction:rtl}
+@keyframes marqueeMove{to{transform:translateX(-50%)}}
+.marquee-footer{background:transparent;color:var(--accent);border-block:1px solid var(--line);
+  transform:none;box-shadow:none;margin:0 0 1rem}
+.marquee-footer .marquee-track{animation-duration:30s}
+
+/* ---- الأقسام: إيقاع متناوب وعناوين ماركي ---- */
+.section{max-width:none;padding:6.5rem max(6vw,calc((100vw - 1240px)/2));border-top:1px solid var(--line)}
+.section-news{background:radial-gradient(900px 420px at 85% 0,color-mix(in srgb,var(--accent2) 14%,transparent),transparent 65%)}
+.section-quotes{background:radial-gradient(1000px 520px at 50% -6%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 68%)}
+.section-awards{background:radial-gradient(900px 420px at 12% 0,rgba(232,197,106,.14),transparent 65%)}
+.section-head{position:relative;margin-bottom:3.2rem}
+.section-head h2{position:relative;z-index:1;text-align:right;margin:0;
+  font-size:clamp(2.5rem,7vw,4.4rem);font-weight:900;line-height:1.3;color:#fff}
+.section-head h2::after{display:none}
+.ghost-num{position:absolute;z-index:0;top:-3.4rem;inset-inline-end:0;line-height:1;
+  font-size:clamp(6rem,16vw,11rem);font-weight:900;color:transparent;
+  -webkit-text-stroke:2px color-mix(in srgb,var(--accent) 38%,transparent);opacity:.55;pointer-events:none}
+.beam-line{display:block;height:5px;margin-top:1rem;
+  background:linear-gradient(90deg,var(--accent2),var(--accent) 45%,transparent);
+  box-shadow:0 0 18px color-mix(in srgb,var(--accent) 65%,transparent)}
+.section-head.reveal .beam-line{transform:scaleX(0);transform-origin:right;transition:transform .8s var(--ease-out) .15s}
+.section-head.reveal.in .beam-line{transform:scaleX(1)}
+
+/* ---- الكروت: تحريرية كبيرة وحادة ---- */
+.grid{gap:2rem}
+.section-shows .grid{grid-template-columns:repeat(2,1fr)}
+.card{border-radius:6px;background:rgba(255,255,255,.045);border:1px solid var(--line)}
+.card--work{border-top:5px solid var(--accent);display:flex;flex-direction:column}
+.card--work:first-child{grid-column:1/-1}
+.card-media{aspect-ratio:16/10;flex:none}
+.card--work:first-child .card-media{aspect-ratio:21/9}
+.card-index{position:absolute;z-index:4;top:.4rem;inset-inline-end:1rem;pointer-events:none;
+  font-size:clamp(2.8rem,7vw,4.6rem);font-weight:900;line-height:1;color:transparent;
+  -webkit-text-stroke:2px rgba(255,255,255,.85);text-shadow:0 4px 22px rgba(0,0,0,.45)}
+.card-body{padding:1.7rem 1.9rem 2rem}
+.card h3{font-size:clamp(1.7rem,4vw,2.2rem);font-weight:900;color:#fff;line-height:1.35;margin:0 0 .35em}
+.card--work:first-child h3{font-size:clamp(2.1rem,5vw,3rem)}
+.card:hover h3{color:var(--accent)}
+.meta{font-size:1rem}
+.meta b{color:var(--accent)}
+.desc{font-size:1.05rem}
+.award{border-radius:4px;border:0;border-inline-start:5px solid var(--accent);font-weight:700}
+.chip{border-radius:4px;border-width:2px;font-weight:800;padding-inline:1.1rem}
+.chip:hover{background:var(--accent);color:#150826}
+.theme-mapping .chip:hover{color:#02141c}
+.videos iframe,.videos video{border-radius:6px;border:1px solid var(--line)}
+.card--news{border-inline-start:5px solid var(--accent2)}
+.card--news .meta{color:var(--accent);font-weight:900}
+.card--news h3{font-size:1.55rem}
+.card--award{border-top:5px solid var(--accent);background:linear-gradient(160deg,rgba(232,197,106,.16),rgba(255,255,255,.03) 60%)}
+.card--award h3{font-size:1.6rem;color:var(--accent)}
+
+/* ---- قالوا عني: اقتباس تحت كشاف ---- */
+.section-quotes .grid{grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr))}
+.card--quote{position:relative;overflow:hidden;border:0;border-inline-start:6px solid var(--accent2);
+  background:
+    radial-gradient(ellipse 70% 90% at 50% -18%,color-mix(in srgb,var(--accent) 30%,transparent),transparent 62%),
+    rgba(255,255,255,.05)}
+.card--quote::before{content:"”";position:absolute;top:-1.6rem;inset-inline-start:.6rem;
+  font-size:9rem;font-weight:900;line-height:1;color:var(--accent2);opacity:.4;pointer-events:none}
+.card--quote .card-body{padding:2.6rem 2rem 2rem}
+.card--quote .quote{position:relative;font-size:clamp(1.25rem,3vw,1.55rem);font-weight:700;line-height:1.9;margin:0}
+.card--quote footer{color:var(--accent);font-weight:900;font-size:1.05rem}
+
+/* ---- قريبًا + باب المسرح (التواصل) ---- */
+.soon p{max-width:900px;margin:auto;padding:2.4rem 1.6rem;border:2px dashed var(--accent);
+  border-radius:6px;font-size:clamp(1.5rem,4.4vw,2.5rem);font-weight:900;color:#fff;line-height:1.7;
+  background:radial-gradient(ellipse 70% 100% at 50% -10%,color-mix(in srgb,var(--accent2) 22%,transparent),transparent 65%)}
+.stage-door{position:relative;max-width:980px;margin:auto;padding:clamp(1.6rem,5vw,3.4rem);
+  border:2px solid var(--accent);border-radius:6px;
+  box-shadow:0 0 0 8px rgba(0,0,0,.35),0 0 0 10px var(--line),0 34px 80px rgba(0,0,0,.55);
+  background:
+    radial-gradient(ellipse 62% 46% at 50% -6%,color-mix(in srgb,var(--accent) 26%,transparent),transparent 66%),
+    rgba(4,5,16,.72)}
+.stage-door::before{content:"";position:absolute;top:0;inset-inline:12%;height:6px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  box-shadow:0 0 26px var(--accent)}
+.contact .section-head{margin-bottom:1.6rem}
+.contact p{font-size:1.08rem}
+.contact form{max-width:none}
+.contact input,.contact select,.contact textarea{border-radius:4px;border-width:2px;background:rgba(0,0,0,.55)}
+
+/* ---- فوتر ماركي واسم عملاق ---- */
+body>footer{padding:0 0 3rem;overflow:hidden}
+.footer-giant{margin:.4rem 0 0;font-size:clamp(3.6rem,13vw,11rem);font-weight:900;line-height:1.25;
+  white-space:nowrap;color:transparent;
+  -webkit-text-stroke:2px color-mix(in srgb,var(--accent) 45%,transparent);opacity:.6}
+body>footer a{font-weight:900;display:inline-flex;align-items:center;min-height:44px}
+
+/* دخول أقوى للكروت */
+.reveal{transform:translateY(40px) scale(.98)}
+.reveal.in{transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+
+/* ---- موبايل ---- */
+@media (max-width:768px){
+  .nav{padding:.55rem 4vw;gap:.35rem}
+  .brand{font-size:1.35rem}
+  .nav nav{flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding-bottom:.25rem;scrollbar-width:none}
+  .nav nav::-webkit-scrollbar{display:none}
+  .nav nav a,.switch{white-space:nowrap;flex:none}
+  .curtain{width:20px;max-width:20px}
+  @keyframes curtainOpenV3{from{width:50vw;max-width:50vw}to{width:20px;max-width:20px}}
+  .spot{width:70vw}
+  .hero{min-height:calc(100svh - 104px);padding:13svh 6vw 2.4rem}
+  .theme-directing .hero{padding-inline:9vw}
+  /* صورة الهيدر كاملة بدون قصّ قاسٍ: شريط علوي يذوب في الخلفية */
+  .hero-bg{inset:0 0 auto;height:min(92vw,54svh);overflow:hidden;
+    -webkit-mask-image:linear-gradient(180deg,#000 74%,transparent 100%);
+    mask-image:linear-gradient(180deg,#000 74%,transparent 100%)}
+  .hero-bg img{object-fit:contain;object-position:center top}
+  .hero-caption{top:20px;inset-inline-start:20px;font-size:.8rem}
+  .hero-frame{inset:10px}
+  .hero-side,.scroll-cue{display:none}
+  .hero-ghost{top:15%;font-size:26vw}
+  .stage-valance{height:38px}
+  .hero h1{font-size:clamp(3.9rem,19vw,5.4rem)}
+  .hero .bio{font-size:1rem;padding:.85rem 1rem}
+  .hero-actions{gap:.6rem}
+  .btn{padding:.75rem 1.25rem;font-size:.98rem}
+  .counters{margin-top:1.6rem}
+  .counter{padding:.7rem .9rem}
+  .section{padding:4.6rem 6vw}
+  .theme-directing .section{padding-inline:9vw}
+  .section-shows .grid{grid-template-columns:1fr}
+  .card--work:first-child .card-media{aspect-ratio:16/10}
+  .card-body{padding:1.35rem 1.25rem 1.6rem}
+  .ghost-num{top:-2.6rem}
+  .stage-door{padding:1.5rem 1.1rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .curtain,.hero-beam,.marquee-track,.scroll-cue i,.spot{animation:none}
+  .reveal{transform:none}
+  .section-head.reveal .beam-line{transform:none;transition:none}
+}
+
+/* v3.1 — إصلاح تمركز طبقات الهيرو (كانت relative بقاعدة أقدم
+   أعلى خصوصية فدفعت المحتوى أسفل الشاشة) + ضغط الهيرو ليظهر
+   الاسم والأزرار والعدّادات في أول شاشة */
+.hero>.hero-beam,.hero>.hero-ghost,.hero>.hero-frame,.hero>.hero-side,
+.hero>.stage-valance,.hero>.scroll-cue{position:absolute}
+.hero>.hero-beam,.hero>.hero-ghost{z-index:1}
+.hero>.hero-frame,.hero>.hero-side,.hero>.stage-valance{z-index:2}
+.hero>.scroll-cue{z-index:3}
+.hero{padding-top:9vh}
+.hero-ghost{top:3%;font-size:clamp(5rem,15vw,12.5rem);opacity:.38}
+.hero h1{font-size:clamp(3.8rem,11vw,6.4rem)}
+.hero .tagline{font-size:clamp(1.2rem,2.8vw,1.8rem)}
+.hero .bio{padding:.85rem 1.1rem}
+.hero-actions{margin-top:1.25rem}
+.counters{margin-top:1.6rem}
+.counter b{font-size:clamp(2rem,5vw,2.8rem)}
+.hero-beam{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 42%,transparent),color-mix(in srgb,var(--accent) 12%,transparent) 55%,transparent 88%)}
+@media (max-width:768px){
+  .nav nav{flex-wrap:wrap;overflow-x:visible}
+  .nav nav a{padding-inline:.45rem;font-size:.94rem}
+  .switch{padding-inline:.75rem}
+  .hero{padding-top:11svh}
+  .hero h1{font-size:clamp(3.6rem,17.5vw,5rem)}
+  .hero .kicker{font-size:.86rem;padding:.22rem .7rem}
+  .hero .tagline{font-size:1.18rem}
+  .hero-ghost{top:13%}
+}
+
+/* v3.2 — لمسات بعد مراجعة اللقطات */
+.hero-caption{top:11%}
+.hero>.hero-side{left:30px;right:auto;inset-inline-end:auto}
+.theme-directing .hero>.hero-side{left:104px}
+.hero>.scroll-cue{left:42px;right:auto;inset-inline-end:auto}
+.theme-directing .hero>.scroll-cue{left:112px}
+.counters{width:min(560px,100%)}
+.section{padding-block:5rem}
+.section-head{margin-bottom:2.6rem}
+.card--quote::before{left:1rem;right:auto;inset-inline-start:auto;opacity:.55}
+@media (max-width:768px){
+  .hero-caption{top:20px}
+  .theme-directing .hero-caption{top:50px}
+  .section{padding-block:4.2rem}
+}
+/* v3.3 — إصلاح موضع مؤشر التمرير/اللافتة الجانبية (inset-inline-end
+   كان يلغي left في RTL) + فيديوهات الكارت المميز في عمودين */
+.hero>.scroll-cue{left:42px;right:auto}
+.theme-directing .hero>.scroll-cue{left:112px;right:auto}
+.hero>.hero-side{left:30px;right:auto}
+.theme-directing .hero>.hero-side{left:104px;right:auto}
+.card--work .videos{grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr))}
+.card--work .desc{max-width:78ch}
+.card--work .fields{max-width:760px}
+@media (min-width:769px){.theme-directing .hero-caption{right:104px}}
+
+/* ============================================================
+   v4 — تعديلات مصطفى (2026-12-30):
+   اسم عادي على سطر واحد، اسم العرض والتاجلاين جنب بعض فوق،
+   شيل البروجكتور/السبوت المتحرك، شريط فيديوهات مصغّرة،
+   تقليب صور الكروت بالصابع. الستارة والمحتوى كما هما.
+   ============================================================ */
+/* شيل العناصر المتحركة من فوق */
+.spot,.hero-beam,#projection,.theme-mapping .map-intro-beam{display:none!important}
+.theme-mapping .map-intro-name{font-size:clamp(2rem,8vw,3.4rem);font-weight:900;white-space:nowrap}
+
+/* الهيدر: الصورة هي النجمة، النص مدمج */
+.hero{padding:7.2rem 6vw 2.6rem}
+.hero>.hero-toprow{position:absolute;z-index:4;top:20px;inset-inline:6vw;display:flex;
+  flex-direction:row;align-items:flex-start;justify-content:space-between;gap:12px;pointer-events:none}
+.theme-directing .hero>.hero-toprow{inset-inline:max(6vw,118px)}
+.hero-show{flex:0 1 auto;max-width:48%;padding:.3rem 1rem;border:1px solid var(--accent);border-radius:4px;
+  background:rgba(0,0,0,.62);backdrop-filter:blur(6px);color:var(--text);font-weight:800;font-size:.92rem;
+  line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-show::before{content:"● ";color:var(--accent2)}
+.hero-show:empty{display:none}
+.hero-caption{display:none!important}
+.hero .tagline{flex:0 1 auto;max-width:52%;margin:0;padding:.3rem .95rem;transform:none;
+  font-size:clamp(.95rem,2.6vw,1.25rem);line-height:1.6;text-align:center;
+  box-shadow:5px 5px 0 color-mix(in srgb,var(--accent2) 75%,transparent)}
+.hero h1{font-size:clamp(2.3rem,6vw,3.2rem);font-weight:900;line-height:1.3;white-space:nowrap;margin:.08em 0 .15em}
+.hero .kicker{font-size:.88rem;padding:.22rem .85rem}
+.hero .bio{max-width:580px;font-size:1rem;padding:.8rem 1.05rem}
+.hero-ghost{top:20%;opacity:.3;font-size:clamp(5rem,15vw,13rem)}
+.theme-mapping .hero-bg::after{background:
+  linear-gradient(to left,rgba(2,4,12,.78),rgba(2,4,12,.28) 46%,transparent 74%),
+  linear-gradient(180deg,rgba(2,4,12,.10),transparent 36%,rgba(2,4,12,.45) 74%,#02040c 99%)}
+.theme-directing .hero-bg::after{background:
+  linear-gradient(to left,rgba(13,5,24,.76),rgba(13,5,24,.26) 48%,transparent 76%),
+  linear-gradient(180deg,rgba(13,5,24,.14),transparent 34%,rgba(13,5,24,.44) 74%,#0d0518 99%)}
+.footer-giant{font-size:clamp(1.7rem,5vw,2.7rem);line-height:1.4;opacity:.85}
+
+/* تقليب صور الكارت بالصابع */
+.card-media{touch-action:pan-y;cursor:grab}
+.card-media.dragging{cursor:grabbing}
+.card-media.dragging .slide-img{transition:none}
+.card-media .slide-dots i{width:8px;height:8px}
+
+/* شريط الفيديوهات المصغّرة */
+.videos{margin-top:1rem}
+.videos-label{margin:0 0 .55rem;font-weight:900;color:var(--accent);font-size:.98rem}
+.videos-label small{color:var(--muted);font-weight:700}
+.vstrip{display:flex;gap:.7rem;overflow-x:auto;overflow-y:hidden;padding:.25rem .15rem .6rem;
+  scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:thin;
+  scrollbar-color:var(--accent) transparent}
+.vstrip::-webkit-scrollbar{height:6px}
+.vstrip::-webkit-scrollbar-thumb{background:var(--accent);border-radius:99px}
+.vthumb{position:relative;flex:0 0 auto;width:205px;padding:0;border:2px solid var(--line);border-radius:8px;
+  overflow:hidden;background:#000;cursor:pointer;font:inherit;text-align:right;scroll-snap-align:start;
+  transition:border-color .25s,transform .25s}
+.vthumb:hover,.vthumb:focus-visible{border-color:var(--accent);transform:translateY(-2px)}
+.vthumb.on{border-color:var(--accent2);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent2) 55%,transparent)}
+.vthumb img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.vthumb-blank{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:16/9;
+  font-size:1.8rem;background:linear-gradient(135deg,var(--bg2),#000)}
+.vthumb-play{position:absolute;top:26px;inset-inline-start:50%;transform:translateX(50%);
+  width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.58);color:#fff;font-size:1rem;border:2px solid rgba(255,255,255,.75);
+  pointer-events:none}
+.vthumb-title{display:block;padding:.45rem .6rem .55rem;color:var(--text);font-size:.8rem;font-weight:700;
+  line-height:1.55;background:rgba(0,0,0,.55);min-height:2.6em}
+
+/* مشغّل الفيديو الكبير */
+.video-modal{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.93);backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;padding:14px}
+.video-modal[hidden]{display:none}
+.vm-box{width:min(980px,100%);max-height:94svh;overflow-y:auto;background:#07040f;
+  border:2px solid var(--accent);border-radius:10px;padding:14px 16px 10px;
+  box-shadow:0 30px 90px rgba(0,0,0,.7)}
+.vm-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.vm-title{margin:0;font-weight:900;color:#fff;font-size:1.08rem;line-height:1.6}
+.vm-close{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.45);
+  background:rgba(255,255,255,.1);color:#fff;font-size:1.25rem;cursor:pointer}
+.vm-stage{position:relative;background:#000;border-radius:8px;overflow:hidden}
+.vm-stage video,.vm-stage iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+.vm-stage .video-loading{position:absolute;inset:auto 0 14px;text-align:center;color:#fff;
+  font-size:.9rem;text-shadow:0 1px 4px #000;pointer-events:none}
+.vm-nav{display:flex;align-items:center;gap:8px;margin-top:10px}
+.vm-strip{flex:1;padding-bottom:.35rem}
+.vm-strip .vthumb{width:152px}
+.vm-prev,.vm-next{flex:none;width:44px;height:64px;border-radius:8px;border:1px solid var(--line);
+  background:rgba(255,255,255,.07);color:#fff;font-size:1.6rem;cursor:pointer}
+.vm-prev[hidden],.vm-next[hidden]{display:none}
+.vm-count{margin:.15rem 0 .3rem;text-align:center;color:var(--muted);font-size:.88rem}
+
+@media (max-width:768px){
+  .hero{padding:6.4rem 6vw 2.2rem}
+  .theme-directing .hero{padding-inline:9vw}
+  .hero-toprow{top:14px;inset-inline:5vw;gap:8px}
+  .theme-directing .hero>.hero-toprow{inset-inline:9vw}
+  .hero-show{font-size:.78rem;padding:.24rem .65rem;max-width:47%}
+  .hero .tagline{font-size:.82rem;padding:.24rem .6rem;max-width:53%;box-shadow:4px 4px 0 color-mix(in srgb,var(--accent2) 75%,transparent)}
+  .hero h1{font-size:clamp(2.1rem,10vw,2.8rem)}
+  .hero-ghost{top:26%;font-size:24vw;opacity:.24}
+  .vthumb{width:188px}
+  .vm-box{padding:12px 10px 8px}
+  .vm-strip .vthumb{width:140px}
+  .vm-prev,.vm-next{width:38px}
+}
+@media (prefers-reduced-motion:reduce){
+  .vthumb{transition:none}
+  .vthumb:hover{transform:none}
+}
+/* v4.1 — تصغير نصوص الهيدر على الموبايل عشان الصورة تبان */
+@media (max-width:768px){
+  .hero .kicker{font-size:.78rem;padding:.18rem .7rem;white-space:nowrap}
+  .theme-mapping .hero .tagline{font-size:.76rem;white-space:nowrap;padding:.28rem .55rem}
+  .theme-directing .hero .tagline{font-size:.72rem;line-height:1.55;padding:.3rem .55rem}
+  .hero-show{font-size:.74rem}
+  .videos-label{font-size:.92rem}
+}
+
+/* ============================================================
+   v5 — تعديل مصطفى (2026-12-30): الهيدر كله باين.
+   شيل شريط «إسقاط ضوئي · مؤثرات بصرية · سينوغرافيا رقمية»
+   من فوق الصورة، والاسم تحت الهيدر فوق الوصف بنفس حجمه
+   الكبير الحالي على سطر واحد، والصورة نظيفة إلا صف اسم العرض والتاجلاين.
+   ============================================================ */
+.hero .kicker{display:none!important}
+.hero{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
+  min-height:0;padding:0 0 2.8rem}
+.theme-directing .hero{padding-inline:0}
+.hero>.hero-bg{position:relative;inset:auto;order:0;flex:none;overflow:hidden;
+  height:clamp(340px,62svh,640px)}
+.hero-bg img{object-fit:cover;object-position:center 35%}
+.theme-mapping .hero-bg::after,.theme-directing .hero-bg::after{background:
+  linear-gradient(180deg,rgba(0,0,0,.30),transparent 24%,transparent 84%,rgba(0,0,0,.28))}
+.hero-ghost,.hero-frame,.hero-side,.stage-valance{display:none!important}
+.hero>.hero-toprow{top:20px}
+.hero>.hero-image{margin:1.6rem 6vw 0}
+.hero>h1{margin:1.5rem 6vw .35rem;font-size:clamp(2.3rem,6vw,3.2rem);line-height:1.3;white-space:nowrap}
+.hero>.bio{margin:.2rem 6vw 0}
+.hero>.hero-actions,.hero>.counters{margin-inline:6vw}
+.hero>.scroll-cue{position:static;transform:none;align-self:center;margin-top:1.6rem}
+@media (min-width:769px){
+  .theme-directing .hero>h1,.theme-directing .hero>.bio,
+  .theme-directing .hero>.hero-actions,.theme-directing .hero>.counters,
+  .theme-directing .hero>.hero-image{margin-inline:max(6vw,118px)}
+}
+@media (max-width:768px){
+  .hero{padding:0 0 2.2rem}
+  .theme-directing .hero{padding-inline:0}
+  .hero>.hero-bg{height:clamp(290px,54svh,470px)}
+  .hero-bg img{object-fit:cover;object-position:center 32%}
+  .hero>.hero-toprow{top:14px}
+  .theme-directing .hero>.hero-toprow{inset-inline:5vw}
+  .hero>h1{margin:1.25rem 6vw .3rem;font-size:clamp(2.1rem,10vw,2.8rem)}
+  .hero>.bio{margin-inline:6vw}
+}

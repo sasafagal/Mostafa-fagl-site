@@ -57,37 +57,167 @@
     touchX = null;
   }, { passive: true });
 
-  /* ---------- فيديوهات ---------- */
-  function videoEmbed(url) {
-    url = safeUrl(url); if (!url) return "";
-    var m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/);
-    if (m) return '<iframe src="https://www.youtube-nocookie.com/embed/' + m[1] + '" allowfullscreen loading="lazy" title="فيديو"></iframe>';
-    m = url.match(/vimeo\.com\/(\d+)/);
-    if (m) return '<iframe src="https://player.vimeo.com/video/' + m[1] + '" allowfullscreen loading="lazy" title="فيديو"></iframe>';
-    if (/\.mp4($|\?)/i.test(url)) return '<div class="video-wrap"><video controls preload="none" playsinline poster="assets/images/poster-' + esc(url.indexOf('al-saa-overture')>-1 ? 'al-saa-overture-color' : url.split('/').pop().replace(/\.mp4.*$/,'')) + '.jpg" data-src="' + esc(url) + '"></video><button type="button" class="video-play" aria-label="تشغيل الفيديو">▶</button><span class="video-loading" hidden>جاري تحميل الفيديو…</span></div>';
-    return '<a class="chip" href="' + esc(url) + '" target="_blank" rel="noopener">▶ شاهد الفيديو</a>';
+  /* ---------- فيديوهات: شريط مصغّرات + مشغّل كبير ---------- */
+  function posterFor(url) {
+    var name = url.indexOf("al-saa-overture") > -1 ? "al-saa-overture-color"
+      : url.split("/").pop().replace(/\.(mp4|webm|mov).*$/i, "");
+    return "assets/images/poster-" + name + ".jpg";
+  }
+  function videoInfo(v) {
+    var raw = String((typeof v === "string" ? v : v && v.url) || "");
+    var url = safeUrl(raw);
+    if (!url) return null;
+    var title = (v && typeof v === "object" && v.title) || "فيديو";
+    var yt = raw.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/);
+    var vm = raw.match(/vimeo\.com\/(\d+)/);
+    var isFile = /\.(mp4|webm|mov)($|\?)/i.test(raw);
+    return {
+      url: url, title: title,
+      kind: yt ? "youtube" : vm ? "vimeo" : isFile ? "file" : "link",
+      id: yt ? yt[1] : vm ? vm[1] : "",
+      poster: yt ? "https://i.ytimg.com/vi/" + yt[1] + "/hqdefault.jpg"
+        : isFile ? posterFor(raw) : ""
+    };
+  }
+  function thumbHtml(info, i, active) {
+    return '<button type="button" class="vthumb' + (active ? " on" : "") + '" data-vidx="' + i + '" ' +
+      'aria-label="تشغيل: ' + esc(info.title) + '">' +
+      (info.poster ? '<img src="' + esc(safeUrl(info.poster)) + '" alt="" loading="lazy" draggable="false">'
+                   : '<span class="vthumb-blank" aria-hidden="true">🎬</span>') +
+      '<span class="vthumb-play" aria-hidden="true">▶</span>' +
+      '<span class="vthumb-title">' + esc(info.title) + "</span></button>";
+  }
+  function videoStripHtml(list) {
+    if (!list.length) return "";
+    return '<div class="videos"><p class="videos-label">🎬 فيديوهات العرض' +
+      (list.length > 1 ? ' <small>— مرّر يمين وشمال واختار</small>' : "") + "</p>" +
+      '<div class="vstrip" role="group" aria-label="فيديوهات العرض">' +
+      list.map(function (info, i) { return thumbHtml(info, i, false); }).join("") +
+      "</div></div>";
+  }
+  /* سحب الشريط بالماوس (اللمس بيمرّر طبيعي) ومنع فتح الفيديو بعد سحبة */
+  function setupStripDrag(strip) {
+    var down = false, startX = 0, startScroll = 0, moved = 0;
+    strip.addEventListener("pointerdown", function (e) {
+      if (e.pointerType !== "mouse") return;
+      down = true; moved = 0; startX = e.clientX; startScroll = strip.scrollLeft;
+    });
+    strip.addEventListener("pointermove", function (e) {
+      if (!down) return;
+      var dx = e.clientX - startX;
+      moved = Math.max(moved, Math.abs(dx));
+      if (moved > 4) strip.scrollLeft = startScroll - dx;
+    });
+    ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) {
+      strip.addEventListener(ev, function () {
+        if (down && moved > 8) strip.dataset.draggedAt = String(Date.now());
+        down = false;
+      });
+    });
   }
 
-  /* تحميل الفيديو كـ blob عند أول تشغيل عشان التقديم والتأخير يشتغلوا
-     (السيرفر بيتجاهل Range) من غير تحميل كل الفيديوهات مع فتح الصفحة */
-  function setupSeekableVideos(root) {
-    root.querySelectorAll(".video-wrap").forEach(function (wrap) {
-      var v = wrap.querySelector("video"), btn = wrap.querySelector(".video-play"), load = wrap.querySelector(".video-loading");
-      var started = false;
-      function start() {
-        if (started) return; started = true;
-        btn.hidden = true; load.hidden = false;
-        fetch(v.dataset.src).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
-          .then(function (blob) {
-            v.src = URL.createObjectURL(blob);
-            v.addEventListener("canplay", function () { load.hidden = true; }, { once: true });
-            return v.play();
-          })
-          .catch(function () { load.hidden = true; v.src = v.dataset.src; v.play(); });
-      }
-      btn.addEventListener("click", start);
-      v.addEventListener("play", function () { if (!v.src) { v.pause(); start(); } });
+  var vModal = null, vList = [], vIdx = 0, vTitle = "", vBlobUrl = null;
+  function buildVideoModal() {
+    if (vModal) return vModal;
+    vModal = document.createElement("div");
+    vModal.className = "video-modal"; vModal.hidden = true;
+    vModal.setAttribute("role", "dialog"); vModal.setAttribute("aria-modal", "true");
+    vModal.innerHTML =
+      '<div class="vm-box">' +
+      '<div class="vm-head"><p class="vm-title"></p>' +
+      '<button type="button" class="vm-close" aria-label="إغلاق الفيديو">✕</button></div>' +
+      '<div class="vm-stage"></div>' +
+      '<div class="vm-nav">' +
+      '<button type="button" class="vm-prev" aria-label="الفيديو السابق">‹</button>' +
+      '<div class="vstrip vm-strip" role="group" aria-label="كل فيديوهات العرض"></div>' +
+      '<button type="button" class="vm-next" aria-label="الفيديو التالي">›</button></div>' +
+      '<p class="vm-count" aria-live="polite"></p></div>';
+    document.body.appendChild(vModal);
+    vModal.querySelector(".vm-close").onclick = closeVideoModal;
+    vModal.addEventListener("click", function (e) { if (e.target === vModal) closeVideoModal(); });
+    vModal.querySelector(".vm-prev").onclick = function () { playVideoAt(vIdx - 1); };
+    vModal.querySelector(".vm-next").onclick = function () { playVideoAt(vIdx + 1); };
+    setupStripDrag(vModal.querySelector(".vm-strip"));
+    document.addEventListener("keydown", function (e) {
+      if (!vModal || vModal.hidden) return;
+      if (e.key === "Escape") closeVideoModal();
+      if (e.key === "ArrowLeft") playVideoAt(vIdx + 1);
+      if (e.key === "ArrowRight") playVideoAt(vIdx - 1);
     });
+    return vModal;
+  }
+  function stopStage() {
+    var stage = vModal.querySelector(".vm-stage");
+    var v = stage.querySelector("video");
+    if (v) { v.pause(); v.removeAttribute("src"); v.load(); }
+    stage.innerHTML = "";
+    if (vBlobUrl) { URL.revokeObjectURL(vBlobUrl); vBlobUrl = null; }
+  }
+  function closeVideoModal() {
+    if (!vModal) return;
+    stopStage();
+    vModal.hidden = true;
+    document.body.style.overflow = "";
+  }
+  function playVideoAt(i) {
+    if (!vList.length) return;
+    vIdx = ((i % vList.length) + vList.length) % vList.length;
+    var info = vList[vIdx];
+    buildVideoModal();
+    stopStage();
+    vModal.querySelector(".vm-title").textContent = info.title;
+    vModal.querySelector(".vm-count").textContent =
+      vList.length > 1 ? (vIdx + 1) + " / " + vList.length : "";
+    var strip = vModal.querySelector(".vm-strip");
+    strip.innerHTML = vList.map(function (inf, j) { return thumbHtml(inf, j, j === vIdx); }).join("");
+    strip.querySelectorAll(".vthumb").forEach(function (b) {
+      b.onclick = function () {
+        if (Date.now() - (+strip.dataset.draggedAt || 0) < 350) return;
+        playVideoAt(+b.dataset.vidx);
+      };
+    });
+    var on = strip.querySelector(".vthumb.on");
+    if (on) on.scrollIntoView({ block: "nearest", inline: "center" });
+    vModal.querySelector(".vm-prev").hidden = vList.length < 2;
+    vModal.querySelector(".vm-next").hidden = vList.length < 2;
+    var stage = vModal.querySelector(".vm-stage");
+    if (info.kind === "youtube") {
+      stage.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + info.id +
+        '?autoplay=1&rel=0" allowfullscreen title="' + esc(info.title) + '"></iframe>';
+    } else if (info.kind === "vimeo") {
+      stage.innerHTML = '<iframe src="https://player.vimeo.com/video/' + info.id +
+        '?autoplay=1" allowfullscreen title="' + esc(info.title) + '"></iframe>';
+    } else if (info.kind === "file") {
+      stage.innerHTML = '<video controls autoplay playsinline preload="auto"' +
+        (info.poster ? ' poster="' + esc(safeUrl(info.poster)) + '"' : "") + "></video>" +
+        '<span class="video-loading">جاري تحميل الفيديو…</span>';
+      var v = stage.querySelector("video"), load = stage.querySelector(".video-loading");
+      var myIdx = vIdx;
+      /* تحميل كـ blob عشان التقديم والتأخير يشتغلوا (السيرفر بيتجاهل Range) */
+      fetch(info.url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
+        .then(function (blob) {
+          if (vModal.hidden || vIdx !== myIdx) return;
+          vBlobUrl = URL.createObjectURL(blob);
+          v.src = vBlobUrl;
+          v.addEventListener("canplay", function () { load.hidden = true; }, { once: true });
+          return v.play();
+        })
+        .catch(function () {
+          if (vModal.hidden || vIdx !== myIdx) return;
+          load.hidden = true; v.src = info.url; v.play();
+        });
+    } else {
+      stage.innerHTML = '<a class="chip" href="' + esc(info.url) +
+        '" target="_blank" rel="noopener">▶ شاهد الفيديو</a>';
+    }
+  }
+  function openVideoModal(list, i, showTitle) {
+    vList = list; vTitle = showTitle || "";
+    buildVideoModal();
+    vModal.hidden = false;
+    document.body.style.overflow = "hidden";
+    playVideoAt(i);
+    vModal.querySelector(".vm-close").focus();
   }
 
   /* ---------- سلايد صور الكارت ---------- */
@@ -96,11 +226,12 @@
   function setupSlideshow(mediaEl, images, title) {
     if (images.length < 2) return { current: function () { return 0; } };
     var idx = 0, timer = null, paused = false, visible = false, loaded = {};
+    var pausedUntil = 0, resumeTimer = null;
     var imgs = images.map(function (im, i) {
       var el = document.createElement("img");
       el.className = "slide-img" + (i === 0 ? " active" : "");
       el.alt = imgAlt(im.caption, title);
-      el.loading = "lazy"; el.decoding = "async";
+      el.loading = "lazy"; el.decoding = "async"; el.draggable = false;
       if (i === 0) { el.src = safeUrl(im.src); loaded[0] = true; }
       mediaEl.appendChild(el);
       return el;
@@ -128,8 +259,41 @@
     function start() {
       stop();
       if (reducedMotion.matches || paused || !visible || document.hidden) return;
+      if (Date.now() < pausedUntil) return;
       timer = setInterval(function () { go(idx + 1); }, 3000);
     }
+    /* تقليب بالصابع/الماوس يمين وشمال، والتقليب التلقائي يقف شوية بعده */
+    function manualGo(dir) {
+      go(idx + dir);
+      pausedUntil = Date.now() + 6000;
+      mediaEl.dataset.swipedAt = String(Date.now());
+      stop();
+      if (resumeTimer) clearTimeout(resumeTimer);
+      resumeTimer = setTimeout(start, 6100);
+    }
+    var pDown = null;
+    mediaEl.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      pDown = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    });
+    mediaEl.addEventListener("pointermove", function (e) {
+      if (!pDown || e.pointerId !== pDown.id) return;
+      var dx = e.clientX - pDown.x, dy = e.clientY - pDown.y;
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+        mediaEl.classList.add("dragging");
+        imgs[idx].style.transform = "translateX(" + (dx * 0.35) + "px)";
+      }
+    });
+    function pEnd(e) {
+      if (!pDown || e.pointerId !== pDown.id) return;
+      var dx = e.clientX - pDown.x;
+      pDown = null;
+      mediaEl.classList.remove("dragging");
+      imgs[idx].style.transform = "";
+      if (Math.abs(dx) > 42) manualGo(dx < 0 ? 1 : -1);
+    }
+    mediaEl.addEventListener("pointerup", pEnd);
+    mediaEl.addEventListener("pointercancel", pEnd);
     // إزاحة بداية كل كارت حتى لا تتبدل كل الصور في نفس اللحظة
     var offset = (slideSeq++ % 5) * 600;
     var io = ("IntersectionObserver" in window) ? new IntersectionObserver(function (es) {
@@ -207,8 +371,13 @@
     });
     var caption = document.createElement("div");
     caption.className = "hero-caption";
-    caption.textContent = slides[0].title;
     box.appendChild(caption);
+    var showNameEl = document.getElementById("heroShowName");
+    function setCaption(t) {
+      caption.textContent = t;
+      if (showNameEl) showNameEl.textContent = t;
+    }
+    setCaption(slides[0].title);
     function preload(i) {
       i = ((i % slides.length) + slides.length) % slides.length;
       if (!loaded[i]) { loaded[i] = true; imgs[i].src = slides[i].src; }
@@ -224,12 +393,12 @@
     function go(next) {
       var target = nextUsable(next);
       preload(target);
-      if (target === idx) { caption.textContent = slides[idx].title; return; }
+      if (target === idx) { setCaption(slides[idx].title); return; }
       imgs[idx].classList.remove("active");
       idx = target;
       imgs[idx].classList.add("active");
       if (imgs[idx].complete && imgs[idx].naturalWidth) box.classList.add("ready");
-      caption.textContent = slides[idx].title;
+      setCaption(slides[idx].title);
       preload(nextUsable(idx + 1));
     }
     function stop() { if (timer) { clearInterval(timer); timer = null; } }
@@ -261,7 +430,7 @@
   }
 
   /* ---------- كارت عرض ---------- */
-  function showCard(s) {
+  function showCard(s, index) {
     var images = (s.images || []).filter(function (i) { return i && safeUrl(i.src); });
     var media = images.length === 1
       ? '<img src="' + esc(safeUrl(images[0].src)) + '" alt="' + esc(imgAlt(images[0].caption, s.title)) + '" loading="lazy">'
@@ -278,15 +447,17 @@
       ? '<table class="fields">' + fields.map(function (f) {
           return "<tr><td>" + esc(f.label) + "</td><td>" + esc(f.value) + "</td></tr>";
         }).join("") + "</table>" : "";
-    var videos = (s.videos || []).map(function (v) { return videoEmbed(typeof v === "string" ? v : v.url); }).join("");
+    var videoList = (s.videos || []).map(videoInfo).filter(Boolean);
+    var videos = videoStripHtml(videoList);
     var sources = (s.sources || []).filter(function (x) { return x && safeUrl(x.url); })
       .map(function (x) { return '<a class="chip" href="' + esc(safeUrl(x.url)) + '" target="_blank" rel="noopener">' + esc(x.label || "مصدر") + "</a>"; }).join("");
     var galleryBtn = images.length
       ? '<button type="button" class="chip gallery-btn">صور أكتر (' + images.length + ")</button>" : "";
     var card = document.createElement("article");
-    card.className = "card";
+    card.className = "card card--work";
+    var num = ("0" + ((index || 0) + 1)).slice(-2);
     card.innerHTML =
-      '<div class="card-media">' + media + "</div>" +
+      '<div class="card-media">' + media + '<span class="card-index" aria-hidden="true">' + num + "</span></div>" +
       '<div class="card-body"><h3>' + esc(s.title) + "</h3>" +
       (meta.length ? '<p class="meta">' + meta.join(" · ") + "</p>" : "") +
       (s.description ? '<p class="desc">' + esc(s.description) + "</p>" : "") +
@@ -295,12 +466,25 @@
       '<div class="card-links">' + galleryBtn + sources + "</div></div>";
     if (images.length) {
       var slide = setupSlideshow(card.querySelector(".card-media"), images, s.title);
-      var open = function () { openGallery(images.map(function (i) { return { src: safeUrl(i.src), caption: i.caption || s.title, title: s.title }; }), slide.current()); };
+      var open = function () {
+        var mediaEl2 = card.querySelector(".card-media");
+        if (Date.now() - (+mediaEl2.dataset.swipedAt || 0) < 400) return;
+        openGallery(images.map(function (i) { return { src: safeUrl(i.src), caption: i.caption || s.title, title: s.title }; }), slide.current());
+      };
       card.querySelector(".gallery-btn").onclick = open;
       card.querySelector(".card-media").style.cursor = "zoom-in";
       card.querySelector(".card-media").onclick = open;
     }
-    setupSeekableVideos(card);
+    if (videoList.length) {
+      var strip = card.querySelector(".vstrip");
+      setupStripDrag(strip);
+      strip.querySelectorAll(".vthumb").forEach(function (b) {
+        b.onclick = function () {
+          if (Date.now() - (+strip.dataset.draggedAt || 0) < 350) return;
+          openVideoModal(videoList, +b.dataset.vidx, s.title);
+        };
+      });
+    }
     return card;
   }
 
@@ -327,7 +511,7 @@
       if (newsGrid) {
         var news = (data.news || []).filter(function (n) { return n && n.visible !== false && n.title; });
         newsGrid.innerHTML = news.map(function (n) {
-          return '<article class="card"><div class="card-body">' +
+          return '<article class="card card--news"><div class="card-body">' +
             (n.date ? '<p class="meta">' + esc(n.date) + "</p>" : "") +
             "<h3>" + esc(n.title) + "</h3>" +
             (n.text ? '<p class="desc">' + esc(n.text) + "</p>" : "") +
@@ -343,7 +527,7 @@
       setupHeroSlideshow(shows);
       var grid = document.getElementById("showsGrid");
       grid.innerHTML = "";
-      shows.forEach(function (s) { grid.appendChild(showCard(s)); });
+      shows.forEach(function (s, i) { grid.appendChild(showCard(s, i)); });
       if (!shows.length) grid.innerHTML = '<p class="loading">لا توجد أعمال معروضة حاليًا.</p>';
 
       var awardCount = shows.reduce(function (n, s) { return n + (s.awards || []).length; }, 0);
@@ -356,12 +540,12 @@
         var items = [];
         shows.forEach(function (s) { (s.awards || []).forEach(function (a) { items.push({ show: s.title, award: a }); }); });
         awardsGrid.innerHTML = items.map(function (i) {
-          return '<article class="card"><div class="card-body"><h3>🏆 ' + esc(i.show) + '</h3><p class="desc">' + esc(i.award) + "</p></div></article>";
+          return '<article class="card card--award"><div class="card-body"><h3>🏆 ' + esc(i.show) + '</h3><p class="desc">' + esc(i.award) + "</p></div></article>";
         }).join("") || '<p class="loading">—</p>';
       }
 
       document.getElementById("quotesGrid").innerHTML = (data.quotes || []).map(function (q) {
-        return '<article class="card"><div class="card-body"><p class="quote">“' + esc(q.text) + '”</p><footer>' + esc(q.source || "") + "</footer></div></article>";
+        return '<article class="card card--quote"><div class="card-body"><p class="quote">“' + esc(q.text) + '”</p><footer>' + esc(q.source || "") + "</footer></div></article>";
       }).join("");
     })
     .catch(function () {
@@ -475,7 +659,18 @@
 
   /* ---------- خلفية بروجيكشن (صفحة المابينج) ---------- */
   var canvas = document.getElementById("projection");
-  if (canvas) {
+  if (canvas) canvas.remove();
+  var colorSw = document.getElementById("colorSwitch");
+  if (colorSw) {
+    var hueIdx = 0;
+    colorSw.onclick = function () {
+      hueIdx = (hueIdx + 1) % 3;
+      document.body.classList.remove("hue-magenta", "hue-lime");
+      if (hueIdx === 1) document.body.classList.add("hue-magenta");
+      if (hueIdx === 2) document.body.classList.add("hue-lime");
+    };
+  }
+  if (false && canvas) {
     var ctx = canvas.getContext("2d"), W, H, t = 0, mx = .5, my = .5;
     var hues = [[0, 229, 255], [255, 47, 179], [166, 255, 0]];
     var hi = 0;
@@ -568,13 +763,115 @@
   // دخول قوي عند التمرير (يشمل الكروت اللي بتتحمل من content.json)
   var io = ("IntersectionObserver" in window && !reduced) ? new IntersectionObserver(function (es) {
     es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
-  }, { threshold: .12 }) : null;
+  }, { threshold: 0, rootMargin: "0px 0px -6% 0px" }) : null;
   function watch(root) {
     (root || document).querySelectorAll(".card,.section h2,.counter").forEach(function (el) {
       if (el.dataset.revealed) return; el.dataset.revealed = "1";
-      if (io) { el.classList.add("reveal"); io.observe(el); }
+      if (io) {
+        // تدرّج دخول الكروت داخل نفس الشبكة (stagger بحد أقصى ~0.42s)
+        var sibs = el.parentElement ? Array.prototype.indexOf.call(el.parentElement.children, el) : 0;
+        el.style.setProperty("--reveal-delay", Math.min(Math.max(sibs, 0), 6) * 70 + "ms");
+        el.classList.add("reveal"); io.observe(el);
+      }
     });
   }
   watch();
   new MutationObserver(function () { watch(); }).observe(document.body, { childList: true, subtree: true });
+})();
+
+/* ===== طبقة واجهة v2: شعاع تقدّم، تنقّل نشط، عدّادات، بارالاكس =====
+   ميكانيكا GSAP ScrollTrigger (scrub/stagger/parallax) منفّذة أصليًا
+   بـ IntersectionObserver + rAF بدون مكتبات خارجية. */
+(function () {
+  "use strict";
+  var reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+  /* شعاع تقدّم القراءة + زر العودة للأعلى + بارالاكس الهيدر */
+  var beam = document.getElementById("scrollBeam");
+  var backTop = document.getElementById("backTop");
+  var heroBg = document.getElementById("heroBg");
+  var hero = heroBg ? heroBg.parentElement : null;
+  var ticking = false;
+  function onScroll() {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(function () {
+      ticking = false;
+      var max = document.documentElement.scrollHeight - innerHeight;
+      var p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+      if (beam) beam.style.transform = "scaleX(" + p + ")";
+      if (backTop) {
+        var show = scrollY > 600;
+        backTop.hidden = !show;
+        backTop.classList.toggle("show", show);
+      }
+      // بارالاكس خفيف: ديسكتوب فقط، transform فقط، ويتوقف بعد الهيدر
+      if (heroBg && hero && !reduced.matches && innerWidth > 768) {
+        var y = Math.min(scrollY, hero.offsetHeight) * 0.08;
+        heroBg.style.transform = "translateY(" + y.toFixed(1) + "px)";
+      } else if (heroBg && heroBg.style.transform) {
+        heroBg.style.transform = "";
+      }
+    });
+  }
+  addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("resize", onScroll, { passive: true });
+  onScroll();
+  if (backTop) backTop.addEventListener("click", function () {
+    scrollTo({ top: 0, behavior: reduced.matches ? "auto" : "smooth" });
+  });
+
+  /* تمييز القسم الحالي في التنقّل */
+  var navLinks = {};
+  document.querySelectorAll('.nav nav a[href^="#"]').forEach(function (a) {
+    navLinks[a.getAttribute("href").slice(1)] = a;
+  });
+  if ("IntersectionObserver" in window) {
+    var spy = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        Object.keys(navLinks).forEach(function (id) {
+          var on = id === e.target.id;
+          navLinks[id].classList.toggle("active", on);
+          if (on) navLinks[id].setAttribute("aria-current", "true");
+          else navLinks[id].removeAttribute("aria-current");
+        });
+      });
+    }, { rootMargin: "-38% 0px -55% 0px" });
+    Object.keys(navLinks).forEach(function (id) {
+      var sec = document.getElementById(id);
+      if (sec) spy.observe(sec);
+    });
+  }
+
+  /* عدّادات تعدّ مرة واحدة عند الظهور (القيمة النهائية كما هي من المحتوى) */
+  function countUp(el) {
+    var target = parseInt(el.textContent, 10);
+    if (isNaN(target) || target <= 0 || reduced.matches) return;
+    var dur = 1100, start = null;
+    el.textContent = "0";
+    function step(ts) {
+      if (!start) start = ts;
+      var p = Math.min(1, (ts - start) / dur);
+      var eased = 1 - Math.pow(1 - p, 3); // easeOutCubic
+      el.textContent = String(Math.round(target * eased));
+      if (p < 1) requestAnimationFrame(step);
+      else el.textContent = String(target);
+    }
+    requestAnimationFrame(step);
+  }
+  var counted = new WeakSet();
+  function watchCounters() {
+    document.querySelectorAll(".counter b").forEach(function (b) {
+      if (counted.has(b)) return; counted.add(b);
+      if (!("IntersectionObserver" in window)) { countUp(b); return; }
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (e.isIntersecting) { io.disconnect(); countUp(b); }
+        });
+      }, { threshold: .4 });
+      io.observe(b);
+    });
+  }
+  watchCounters();
+  new MutationObserver(watchCounters).observe(document.body, { childList: true, subtree: true });
 })();

@@ -170,13 +170,13 @@
 }
 </script>
 <!-- /SEO -->
-<link rel="stylesheet" href="assets/style.css?v=21">
+<link rel="stylesheet" href="assets/style.css?v=32">
 </head>
 <body class="theme-directing" data-page="directing">
+<a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
+<div class="scroll-beam" aria-hidden="true"><i id="scrollBeam"></i></div>
 <div class="curtain curtain-r" aria-hidden="true"></div>
 <div class="curtain curtain-l" aria-hidden="true"></div>
-<div class="spot spot-1" aria-hidden="true"></div>
-<div class="spot spot-2" aria-hidden="true"></div>
 <header class="nav">
   <a class="brand" href="directing.html">مصطفى فجل</a>
   <nav>
@@ -187,13 +187,16 @@
     <a class="switch" href="index.html">صفحة الفيديو مابينج ←</a>
   </nav>
 </header>
-<main>
+<main id="main" tabindex="-1">
   <section class="hero">
     <div class="hero-bg" id="heroBg" aria-hidden="true"></div>
+    <div class="stage-valance" aria-hidden="true"></div>
+    <div class="hero-ghost" aria-hidden="true">إخراج</div>
+    <div class="hero-frame" aria-hidden="true"></div>
+    <div class="hero-side" aria-hidden="true">CHILDREN &amp; PUPPET THEATRE</div>
+    <div class="hero-toprow"><span class="hero-show" id="heroShowName"></span><p class="tagline" id="heroTagline">مخرج مسرحي</p></div>
     <img id="heroImage" class="hero-image" alt="مصطفى فجل" hidden>
-    <p class="kicker">🎭 مسرح الطفل والعرائس</p>
     <h1 id="heroName">مصطفى فجل</h1>
-    <p class="tagline" id="heroTagline">مخرج مسرحي</p>
     <p class="bio" id="heroBio"></p>
     <div class="hero-actions">
       <a class="btn primary" href="#shows">شاهد العروض</a>
@@ -202,29 +205,31 @@
       <a class="btn wa" id="heroWhats" href="https://wa.me/mfagal" target="_blank" rel="noopener">احجز عبر واتساب @mfagal</a>
     </div>
     <div class="counters" id="counters"></div>
+    <a class="scroll-cue" href="#shows"><span>مرّر للعروض</span><i aria-hidden="true"></i></a>
   </section>
-  <section id="news" class="section">
-    <h2>آخر الأخبار</h2>
+  <div class="marquee" aria-hidden="true"><div class="marquee-track"><span>مسرح الطفل ✦ مسرح العرائس ✦ إخراج مسرحي ✦ مصطفى فجل ✦ </span><span>مسرح الطفل ✦ مسرح العرائس ✦ إخراج مسرحي ✦ مصطفى فجل ✦ </span></div></div>
+  <section id="news" class="section section-news">
+    <div class="section-head"><span class="ghost-num" aria-hidden="true">01</span><h2>آخر الأخبار</h2><span class="beam-line" aria-hidden="true"></span></div>
     <div class="grid" id="newsGrid"></div>
   </section>
-  <section id="shows" class="section">
-    <h2>عروض من إخراجي</h2>
+  <section id="shows" class="section section-shows">
+    <div class="section-head"><span class="ghost-num" aria-hidden="true">02</span><h2>عروض من إخراجي</h2><span class="beam-line" aria-hidden="true"></span></div>
     <div class="grid" id="showsGrid"><p class="loading">جاري تحميل العروض…</p></div>
   </section>
-  <section id="awards" class="section">
-    <h2>جوائز وتكريمات لعروض من إخراجي</h2>
+  <section id="awards" class="section section-awards">
+    <div class="section-head"><span class="ghost-num" aria-hidden="true">03</span><h2>جوائز وتكريمات لعروض من إخراجي</h2><span class="beam-line" aria-hidden="true"></span></div>
     <div class="grid" id="awardsGrid"></div>
   </section>
-  <section id="quotes" class="section">
-    <h2>قالوا عني</h2>
+  <section id="quotes" class="section section-quotes">
+    <div class="section-head"><span class="ghost-num" aria-hidden="true">04</span><h2>قالوا عني</h2><span class="beam-line" aria-hidden="true"></span></div>
     <div class="grid" id="quotesGrid"></div>
   </section>
   <section class="section soon">
-    <h2>قريبًا</h2>
+    <div class="section-head"><span class="ghost-num" aria-hidden="true">05</span><h2>قريبًا</h2><span class="beam-line" aria-hidden="true"></span></div>
     <p id="comingSoon"></p>
   </section>
   <section id="contact" class="section contact">
-    <h2>تواصل وحجز</h2>
+    <div class="stage-door"><div class="section-head"><span class="ghost-num" aria-hidden="true">06</span><h2>تواصل وحجز</h2><span class="beam-line" aria-hidden="true"></span></div>
     <p>للحجز والتواصل بخصوص إخراج عرض مسرحي أو ورشة مسرح طفل، املأ نموذج الطلب ودوس «إرسال الطلب على واتساب» لتفتح محادثة مع مصطفى فجل <a id="contactWhats" href="https://wa.me/mfagal" target="_blank" rel="noopener">@mfagal</a> وطلبك مكتوب جاهز.</p>
     <form id="briefForm">
       <label>الاسم<input name="name" required placeholder="اسمك"></label>
@@ -240,20 +245,24 @@
       </div>
       <p class="status wide" id="formStatus" role="status"></p>
     </form>
+    </div>
   </section>
 </main>
 <footer>
+  <div class="marquee marquee-footer" aria-hidden="true"><div class="marquee-track"><span>مصطفى فجل ✦ مسرح الطفل ✦ مسرح العرائس ✦ </span><span>مصطفى فجل ✦ مسرح الطفل ✦ مسرح العرائس ✦ </span></div></div>
+  <p class="footer-giant" aria-hidden="true">مصطفى فجل</p>
   <p>مصطفى فجل — مخرج مسرحي ومصمم فيديو مابينج</p>
   <a href="index.html">صفحة الفيديو مابينج ←</a>
 </footer>
+<button type="button" class="back-top" id="backTop" aria-label="العودة إلى أعلى الصفحة" hidden>↑</button>
 <div class="lightbox" id="lightbox" hidden>
   <button class="lb-close" aria-label="إغلاق">✕</button>
   <button class="lb-prev" aria-label="السابق">‹</button>
   <figure><img alt=""><figcaption></figcaption></figure>
   <button class="lb-next" aria-label="التالي">›</button>
-  <p class="lb-count"></p>
+  <p class="lb-count" aria-live="polite"></p>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<script src="assets/app.js?v=22"></script>
+<script src="assets/app.js?v=31"></script>
 </body>
 </html>
